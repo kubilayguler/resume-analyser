@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5000';
+
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
         console.log('Login request body:', body);
-        const response = await fetch('http://localhost:5000/login', {
+        const response = await fetch(`${BACKEND_URL}/login`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

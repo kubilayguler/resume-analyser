@@ -1,0 +1,42 @@
+services:
+  # Backend (Flask API)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: resume-analyser-backend
+    env_file:
+      - backend/.env
+    environment:
+      - POSTGRES_HOST=KUBICV
+      - POSTGRES_PORT=5432
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/model-best:/app/model-best
+    networks:
+      - pgnet
+      - app-network
+
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: resume-analyser-frontend
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:5000
+      - BACKEND_URL=http://backend:5000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  pgnet:
+    external: true
+  app-network:
+    driver: bridge

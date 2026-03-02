@@ -39,7 +39,7 @@ export default function Login() {
                 const errorData = await response.json();
                 setMessage(errorData.message || 'Login failed');
             }
-        } catch (error) {
+        } catch (_error) {
             setMessage('An error occurred');
         } finally {
             setIsLoading(false);
@@ -49,7 +49,7 @@ export default function Login() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-background text-text-primary py-12 px-4">
             <div className="bg-primary p-8 rounded-xl shadow-2xl w-full max-w-md border border-secondary">
-                <h1 className="text-3xl font-bold mb-8 text-center">Login</h1>
+                <h1 className="text-3xl font-bold mb-8 text-center">Sign in</h1>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
                         <label className="block text-sm font-medium mb-2 text-text-secondary">E-mail</label>
@@ -77,9 +77,9 @@ export default function Login() {
                         Login
                     </button>
                 </form>
-                {message && <p className="mt-4 text-center text-red-400 bg-red-900 bg-opacity-20 py-2 rounded-lg">{message}</p>}
+                {message && <p className="mt-4 text-center text-error-text bg-error-bg border border-error-border py-2 rounded-lg">{message}</p>}
                 <p className="mt-6 text-center text-text-secondary">
-                    Don't have an account? <Link href="/register" className="text-tertiary hover:underline font-medium">Register</Link>
+                    Don&apos;t have an account? <Link href="/register" className="text-tertiary hover:underline font-medium">Register</Link>
                 </p>
             </div>
         </div>

@@ -10,6 +10,8 @@ class Job(db.Model):
     job_description = db.Column(db.Text, nullable=False)
     location = db.Column(db.String(120), nullable=False)
     company = db.Column(db.String(120), nullable=False)
+    category = db.Column(db.String(100), nullable=True)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
     created_at = db.Column(db.DateTime, server_default=db.func.now())
     updated_at = db.Column(db.DateTime, server_default=db.func.now(), onupdate=db.func.now())
 

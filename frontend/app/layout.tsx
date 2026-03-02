@@ -1,7 +1,9 @@
 'use client';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LoadingProvider } from '@/contexts/LoadingContext';
+import { NotificationProvider } from '@/contexts/NotificationContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import NotificationContainer from '@/components/NotificationContainer';
 import Navbar from '@/components/Navbar';
 import { Inter } from 'next/font/google';
 import "./globals.css";
@@ -19,12 +21,16 @@ export default function RootLayout({
 
         <AuthProvider>
           <LoadingProvider>
-            <LoadingSpinner />
-            <Navbar />
-            <main className="pt-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</main>
+            <NotificationProvider>
+              <LoadingSpinner />
+              <NotificationContainer />
+              <Navbar />
+              <main className="pt-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</main>
+            </NotificationProvider>
           </LoadingProvider>
         </AuthProvider>
       </body>
     </html>
   );
 }
+

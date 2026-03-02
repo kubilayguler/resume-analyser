@@ -10,14 +10,15 @@ export default function Register() {
         username: '',
         email: '',
         password: '',
-        confirmPassword: ''
+        confirmPassword: '',
+        role: 'JOB_SEEKER'
     });
     const [message, setMessage] = useState('');
     const [isSuccess, setIsSuccess] = useState(false);
     const router = useRouter();
     const { setIsLoading } = useLoading();
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
@@ -36,7 +37,8 @@ export default function Register() {
                 body: JSON.stringify({
                     username: formData.username,
                     email: formData.email,
-                    password: formData.password
+                    password: formData.password,
+                    role: formData.role
                 })
             });
             if (response.ok) {
@@ -50,7 +52,7 @@ export default function Register() {
                 const errorData = await response.json();
                 setMessage(errorData.message || 'Registration failed');
             }
-        } catch (error) {
+        } catch (_error) {
             setMessage('An error occurred');
         } finally {
             setIsLoading(false);
@@ -106,12 +108,24 @@ export default function Register() {
                             required
                         />
                     </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-2 text-text-secondary">I am a...</label>
+                        <select
+                            name="role"
+                            value={formData.role}
+                            onChange={handleChange}
+                            className="w-full px-4 py-3 bg-secondary border border-tertiary rounded-lg text-text-primary focus:outline-none focus:ring-2 focus:ring-tertiary transition-all"
+                        >
+                            <option value="JOB_SEEKER">Job Seeker</option>
+                            <option value="EMPLOYER">Employer</option>
+                        </select>
+                    </div>
                     <button type="submit" className="w-full bg-tertiary text-text-primary py-3 rounded-lg hover:bg-opacity-80 transition-all font-medium text-lg">
                         Register
                     </button>
                 </form>
                 {message && (
-                    <p className={`mt-4 text-center py-2 rounded-lg ${isSuccess ? 'text-green-300 bg-green-900 bg-opacity-20' : 'text-red-400 bg-red-900 bg-opacity-20'}`}>
+                    <p className={`mt-4 text-center py-2 rounded-lg border ${isSuccess ? 'text-success-text bg-success-bg border-success-border' : 'text-error-text bg-error-bg border-error-border'}`}>
                         {message}
                     </p>
                 )}

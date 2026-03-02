@@ -68,3 +68,9 @@ coverage/
 # Misc
 *.log
 logs/
+
+# Project Specific
+backend/files/
+backend/uploads/
+backend/model-best/
+

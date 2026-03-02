@@ -8,10 +8,10 @@ export default function Home() {
         Find the most suitable job postings for you, apply and get one step closer to your dream career. Discover the one that suits you best among thousands of listings.
       </p>
       <div className="flex flex-col sm:flex-row gap-4">
-        <Link href="/login" className="bg-tertiary hover:bg-blue-600 text-text-primary px-8 py-3 rounded-lg hover:bg-opacity-80 transition-all text-lg font-semibold">
+        <Link href="/login" className="bg-tertiary hover:brightness-90 text-text-primary px-8 py-3 rounded-lg transition-all text-lg font-semibold">
           Get Started
         </Link>
-        <Link href="/jobs" className="bg-transparent border-2 border-tertiary text-tertiary px-8 py-3 rounded-lg hover:bg-blue-600 hover:border-blue-600 hover:text-text-primary transition-all text-lg font-semibold">
+        <Link href="/jobs" className="bg-transparent border-2 border-tertiary text-tertiary px-8 py-3 rounded-lg hover:bg-tertiary hover:text-text-primary transition-all text-lg font-semibold">
           View Listings
         </Link>
       </div>

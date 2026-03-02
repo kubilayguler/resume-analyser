@@ -1,13 +1,74 @@
 @import "tailwindcss";
 
+:root {
+  /* Default Dark Theme */
+  --primary: #10151B;
+  --secondary: #1F262C;
+  --tertiary: #1188ff;
+  --navbar-start: #1e3a8a;
+  --navbar-end: #041F5F;
+  --background: #071625;
+  --text-primary: #ffffff;
+  --text-secondary: #779298;
+
+  --success-bg: rgba(22, 163, 74, 0.2);
+  --success-text: #4ade80;
+  --success-border: #22c55e;
+
+  --error-bg: rgba(127, 29, 29, 0.2);
+  --error-text: #f87171;
+  --error-border: #ef4444;
+
+  --info-bg: rgba(30, 58, 138, 0.2);
+  --info-text: #60a5fa;
+  --info-border: #3b82f6;
+}
+
+[data-theme="light"] {
+  /* Light Theme */
+  --primary: #ffffff;
+  --secondary: #e5e7eb;
+  --tertiary: #2563eb;
+  --navbar-start: #ffffff;
+  --navbar-end: #f3f4f6;
+  --background: #f3f4f6;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+
+  --success-bg: #dcfce7;
+  --success-text: #15803d;
+  --success-border: #86efac;
+
+  --error-bg: #fee2e2;
+  --error-text: #b91c1c;
+  --error-border: #fca5a5;
+
+  --info-bg: #dbeafe;
+  --info-text: #1d4ed8;
+  --info-border: #93c5fd;
+}
+
 @theme {
-  --color-primary: #10151B;
-  --color-secondary: #1F262C;
-  --color-tertiary: #7CB9F4;
-  --color-navbar: #041F5F;
-  --color-background: #080B0E;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #779298;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-navbar-start: var(--navbar-start);
+  --color-navbar-end: var(--navbar-end);
+  --color-background: var(--background);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-success-border: var(--success-border);
+
+  --color-error-bg: var(--error-bg);
+  --color-error-text: var(--error-text);
+  --color-error-border: var(--error-border);
+
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+  --color-info-border: var(--info-border);
 }
 
 button {
@@ -44,4 +105,36 @@ button {
   100% {
     transform: rotate(360deg);
   }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-in-out forwards;
+}
+
+.animate-slide-out {
+  animation: slide-out 0.3s ease-in-out forwards;
 }

@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useLoading } from '@/contexts/LoadingContext';
+import SearchBar from '@/components/SearchBar';
 
 interface Job {
     id: number;
@@ -31,6 +32,7 @@ export default function Jobs() {
     const [totalPages, setTotalPages] = useState(1);
     const [totalJobs, setTotalJobs] = useState(0);
     const [error, setError] = useState<string | null>(null);
+    const [filters, setFilters] = useState({ keyword: '', location: '', is_remote: false });
     const { setIsLoading } = useLoading();
 
     useEffect(() => {
@@ -41,6 +43,9 @@ export default function Jobs() {
             const params = new URLSearchParams({
                 page: page.toString(),
                 per_page: PER_PAGE.toString(),
+                keyword: filters.keyword,
+                location: filters.location,
+                is_remote: filters.is_remote ? 'true' : 'false'
             });
 
             try {
@@ -74,7 +79,12 @@ export default function Jobs() {
         };
 
         fetchJobs();
-    }, [page, setIsLoading]);
+    }, [page, filters, setIsLoading]);
+
+    const handleSearch = (newFilters: any) => {
+        setFilters(newFilters);
+        setPage(1); // Reset to first page on new search
+    };
 
     const renderJobDescription = (description: string) => {
         const trimmed = description.trim();
@@ -97,6 +107,8 @@ export default function Jobs() {
     return (
         <div className="min-h-screen pt-20 pb-12 bg-background text-text-primary">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <SearchBar onSearch={handleSearch} />
+
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
                     <div>
                         <h1 className="text-4xl font-bold mb-2">Job Listings</h1>
@@ -133,7 +145,7 @@ export default function Jobs() {
                 </div>
 
                 {error && (
-                    <p className="mb-6 text-center text-red-400 bg-red-900 bg-opacity-20 py-3 rounded-lg">{error}</p>
+                    <p className="mb-6 text-center text-error-text bg-error-bg border border-error-border py-3 rounded-lg">{error}</p>
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

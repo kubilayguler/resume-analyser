@@ -60,7 +60,7 @@ export default function JobDetail() {
         return (
             <div className="min-h-screen bg-background pt-6 pb-12">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="bg-primary border border-red-600 text-red-200 p-6 rounded-xl">
+                    <div className="bg-error-bg border border-error-border text-error-text p-6 rounded-xl">
                         <h1 className="text-2xl font-bold mb-2">Job not available</h1>
                         <p>{error}</p>
                     </div>

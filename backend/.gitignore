@@ -1,0 +1,27 @@
+# Docker
+docker-compose.override.yml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment Variables
+.env
+.env.*
+
+# Project Data
+files/
+uploads/
+model-best/
+instance/
+
+# Flask
+.webassets-cache
+
+# IDE
+.vscode/
+.idea/

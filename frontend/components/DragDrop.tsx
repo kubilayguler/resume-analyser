@@ -7,15 +7,17 @@ import { uploadResume, getResumeByJob } from '@/lib/api';
 import { Resume } from '@/types/resume';
 
 interface DragDropProps {
-    jobId: number;
+    jobId?: number;
+    isProfileMode?: boolean;
 }
 
-const DragDrop = ({ jobId }: DragDropProps) => {
+const DragDrop = ({ jobId, isProfileMode = false }: DragDropProps) => {
     const [file, setFile] = useState<File | null>(null);
     const [error, setError] = useState<string>('');
     const [success, setSuccess] = useState<string>('');
     const [uploadedResume, setUploadedResume] = useState<Resume | null>(null);
     const [isUpdate, setIsUpdate] = useState<boolean>(false);
+    const [showPreview, setShowPreview] = useState(false);
     const { setIsLoading } = useLoading();
     const { token } = useAuth();
 
@@ -25,13 +27,30 @@ const DragDrop = ({ jobId }: DragDropProps) => {
             if (!token) return;
 
             try {
-                const result = await getResumeByJob(jobId, token);
-                setUploadedResume(result.resume);
-                setIsUpdate(true);
-                console.log('Existing resume found:', result.resume);
-            } catch (err) {
+                let result;
+                if (jobId) {
+                    result = await getResumeByJob(jobId, token);
+                } else {
+                    // Fetch general resume
+                    const response = await fetch('/api/resumes/general', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.status === 404) {
+                        // No general resume found, which is expected for new users
+                        return;
+                    }
+                    if (!response.ok) throw new Error('Failed to fetch resume');
+                    result = await response.json();
+                }
+
+                if (result && result.resume) {
+                    setUploadedResume(result.resume);
+                    setIsUpdate(true);
+                    console.log('Existing resume found:', result.resume);
+                }
+            } catch (_err) {
                 // No existing resume, this is fine
-                console.log('No existing resume found for this job');
+                console.log('No existing resume found');
             }
         };
 
@@ -90,20 +109,22 @@ const DragDrop = ({ jobId }: DragDropProps) => {
         try {
             const formData = new FormData();
             formData.append('cv_file', file);
-            formData.append('job_id', jobId.toString());
+            if (jobId) {
+                formData.append('job_id', jobId.toString());
+            }
 
             const result = await uploadResume(formData, token);
 
             const successMessage = isUpdate
                 ? 'Resume updated successfully!'
-                : 'Application submitted successfully!';
+                : 'Resume uploaded successfully!';
 
             setSuccess(successMessage);
             setUploadedResume(result.resume);
             setIsUpdate(true);
             setFile(null);
         } catch (error) {
-            setError(error instanceof Error ? error.message : 'Failed to submit application. Please try again.');
+            setError(error instanceof Error ? error.message : 'Failed to upload resume. Please try again.');
         } finally {
             setIsLoading(false);
         }
@@ -113,12 +134,12 @@ const DragDrop = ({ jobId }: DragDropProps) => {
         <div className="w-full">
             {/* Info banner for existing resume */}
             {uploadedResume && !file && !success && (
-                <div className="mb-4 bg-blue-900 bg-opacity-20 border border-blue-500 text-blue-400 px-4 py-3 rounded-lg flex items-center gap-2">
+                <div className="mb-4 bg-info-bg border border-info-border text-info-text px-4 py-3 rounded-lg flex items-center gap-2">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <p>
-                        You have already submitted a resume for this job. Upload a new file to update it.
+                        You have already submitted a resume. Upload a new file to update it.
                     </p>
                 </div>
             )}
@@ -164,15 +185,61 @@ const DragDrop = ({ jobId }: DragDropProps) => {
                     </div>
                 )}
             </div>
-            {error && <p className="mt-3 text-red-400 bg-red-900 bg-opacity-20 py-2 px-4 rounded-lg text-center">{error}</p>}
-            {success && <p className="mt-3 text-green-400 bg-green-900 bg-opacity-20 py-2 px-4 rounded-lg text-center">{success}</p>}
+            {error && <p className="mt-3 text-error-text bg-error-bg border border-error-border py-2 px-4 rounded-lg text-center">{error}</p>}
+            {success && <p className="mt-3 text-success-text bg-success-bg border border-success-border py-2 px-4 rounded-lg text-center">{success}</p>}
             {file && !success && (
                 <button
                     onClick={handleSubmit}
                     className="mt-6 w-full bg-tertiary text-text-primary py-3 rounded-lg hover:bg-opacity-80 transition-all font-semibold text-lg"
                 >
-                    {isUpdate ? 'Update Resume' : 'Submit Application'}
+                    {isUpdate ? 'Update Resume' : 'Upload Resume'}
                 </button>
+            )}
+
+            {uploadedResume && (
+                <div className="mt-4 p-4 bg-primary rounded-lg border border-tertiary/30 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <svg className="w-8 h-8 text-success-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <p className="text-text-primary font-medium">Resume Uploaded</p>
+                            <p className="text-sm text-text-secondary">{uploadedResume.original_filename}</p>
+                            {uploadedResume.category && (
+                                <p className="text-sm text-tertiary font-semibold mt-1">
+                                    Category: {uploadedResume.category}
+                                </p>
+                            )}
+                            <p className="text-xs text-text-secondary">Last updated: {new Date(uploadedResume.updated_at || uploadedResume.created_at || '').toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => setShowPreview(true)}
+                        className="px-3 py-1.5 text-sm border border-tertiary text-tertiary rounded hover:bg-tertiary hover:text-text-primary transition-colors"
+                    >
+                        Preview CV
+                    </button>
+                </div>
+            )}
+
+            {/* Resume Preview Modal */}
+            {showPreview && uploadedResume && (
+                <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+                    <div className="bg-secondary rounded-lg shadow-xl w-full max-w-4xl h-[85vh] flex flex-col border border-tertiary relative">
+                        <div className="flex justify-between items-center p-4 border-b border-tertiary/30">
+                            <h3 className="text-xl font-bold text-text-primary">Resume Preview</h3>
+                            <button
+                                onClick={() => setShowPreview(false)}
+                                className="text-text-secondary hover:text-text-primary text-2xl"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-auto p-6 bg-white text-black font-mono whitespace-pre-wrap">
+                            {uploadedResume.resume_text}
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );
