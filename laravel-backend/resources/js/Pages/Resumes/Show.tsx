@@ -22,13 +22,12 @@ interface ResumeShowProps extends PageProps {
 interface AnalysisData {
     skills?: string[];
     experience_years?: number;
-    education?: string;
+    experience?: string | any[];
+    education?: string | any[];
     languages?: string[];
-    strengths?: string[];
-    improvement_areas?: string[];
     match_score?: number;
     keywords?: string[];
-    contact?: { email?: string; phone?: string; linkedin?: string };
+    contact_info?: { name?: string; email?: string; phone?: string; location?: string };
     [key: string]: unknown;
 }
 
@@ -54,7 +53,7 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                 <Button variant="ghost" size="sm" asChild>
                     <Link href={isEmployer ? `/jobs/${resume.job_id}` : '/resumes'}>
                         <ArrowLeft className="h-4 w-4" />
-                        {isEmployer ? 'İlana Dön' : 'CV\'lerime Dön'}
+                        {isEmployer ? 'Back to Listing' : 'Back to My CVs'}
                     </Link>
                 </Button>
 
@@ -67,9 +66,9 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                                     <FileText className="h-7 w-7" />
                                 </div>
                                 <div>
-                                    <h1 className="text-xl font-bold text-gray-900">{resume.original_filename}</h1>
+                                    <h1 className="text-xl font-bold text-foreground">{resume.original_filename}</h1>
                                     <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-muted-foreground">
-                                        <span>Yüklenme: {formatDate(resume.created_at)}</span>
+                                        <span>Uploaded: {formatDate(resume.created_at)}</span>
                                         <span>·</span>
                                         <span>{formatFileSize(resume.file_size)}</span>
                                         {isEmployer && resume.user && (
@@ -84,13 +83,13 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                                     <div className="flex flex-wrap gap-2 mt-3">
                                         <Badge variant={resume.is_analyzed ? 'success' : 'warning'}>
                                             {resume.is_analyzed ? (
-                                                <><CheckCircle2 className="h-3 w-3 mr-1" /> Analiz Edildi</>
+                                                <><CheckCircle2 className="h-3 w-3 mr-1" /> Analyzed</>
                                             ) : (
-                                                <><Clock className="h-3 w-3 mr-1" /> Analiz Bekliyor</>
+                                                <><Clock className="h-3 w-3 mr-1" /> Pending Analysis</>
                                             )}
                                         </Badge>
                                         {resume.category && <Badge variant="info">{resume.category}</Badge>}
-                                        {resume.is_general && <Badge variant="secondary">Genel CV</Badge>}
+                                        {resume.is_general && <Badge variant="secondary">General</Badge>}
                                         {resume.job && (
                                             <Badge variant="outline">
                                                 <Briefcase className="h-3 w-3 mr-1" />
@@ -104,7 +103,7 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                             <div className="flex gap-2 flex-shrink-0">
                                 <Button variant="outline" size="sm" asChild>
                                     <a href={`/resumes/${resume.id}/download`} target="_blank" rel="noopener noreferrer">
-                                        <Download className="h-4 w-4" /> İndir
+                                        <Download className="h-4 w-4" /> Download
                                     </a>
                                 </Button>
                                 {!isEmployer && (
@@ -115,9 +114,9 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                                         disabled={analyzing}
                                     >
                                         {analyzing ? (
-                                            <><RefreshCw className="h-4 w-4 animate-spin" /> Analiz ediliyor…</>
+                                            <><RefreshCw className="h-4 w-4 animate-spin" /> Analyzing…</>
                                         ) : (
-                                            <><Cpu className="h-4 w-4" /> {resume.is_analyzed ? 'Yeniden Analiz Et' : 'AI Analizi Yap'}</>
+                                            <><Cpu className="h-4 w-4" /> {resume.is_analyzed ? 'Re-analyze' : 'Run AI Analysis'}</>
                                         )}
                                     </Button>
                                 )}
@@ -127,7 +126,7 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                         {analyzing && (
                             <div className="mt-4">
                                 <Progress value={60} className="h-2" />
-                                <p className="text-xs text-muted-foreground mt-1.5">Yapay zeka CV'nizi analiz ediyor…</p>
+                                <p className="text-xs text-muted-foreground mt-1.5">AI is analyzing your CV…</p>
                             </div>
                         )}
                     </CardContent>
@@ -137,61 +136,85 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                 {!resume.is_analyzed ? (
                     <Card className="border-dashed">
                         <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                            <Cpu className="h-12 w-12 text-gray-300 mb-4" />
-                            <h3 className="font-semibold text-gray-700">Analiz Henüz Yapılmadı</h3>
+                            <Cpu className="h-12 w-12 text-muted-foreground/30 mb-4" />
+                            <h3 className="font-semibold text-muted-foreground">Analysis Not Done Yet</h3>
                             <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-                                AI analizi yaparak CV'nin güçlü yönlerini, becerilerini ve kategori tahminini öğrenin.
+                                Run AI analysis to learn about CV strengths, skills and category.
                             </p>
                             {!isEmployer && (
                                 <Button className="mt-4" onClick={handleAnalyze} disabled={analyzing}>
-                                    <Cpu className="h-4 w-4" /> AI Analizi Başlat
+                                    <Cpu className="h-4 w-4" /> Start AI Analysis
                                 </Button>
                             )}
                         </CardContent>
                     </Card>
                 ) : (
                     <Tabs defaultValue="summary">
-                        <TabsList className="grid w-full grid-cols-3">
-                            <TabsTrigger value="summary">Özet</TabsTrigger>
-                            <TabsTrigger value="skills">Beceriler</TabsTrigger>
-                            <TabsTrigger value="raw">Detaylar</TabsTrigger>
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="summary">Summary</TabsTrigger>
+                            <TabsTrigger value="skills">Skills</TabsTrigger>
                         </TabsList>
 
                         {/* Summary Tab */}
                         <TabsContent value="summary" className="space-y-4">
-                            {resume.summary && (
+                            {analysis?.contact_info && (
+                                <Card>
+                                    <CardHeader className="pb-3">
+                                        <CardTitle className="flex items-center gap-2 text-base">
+                                            <User className="h-4 w-4" /> Personal Infos
+                                        </CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                        {analysis.contact_info.name && (
+                                            <div><span className="font-semibold text-muted-foreground mr-1">Name:</span> {analysis.contact_info.name}</div>
+                                        )}
+                                        {analysis.contact_info.email && (
+                                            <div><span className="font-semibold text-muted-foreground mr-1">Email:</span> {analysis.contact_info.email}</div>
+                                        )}
+                                        {analysis.contact_info.phone && (
+                                            <div><span className="font-semibold text-muted-foreground mr-1">Phone:</span> {analysis.contact_info.phone}</div>
+                                        )}
+                                        {analysis.contact_info.location && (
+                                            <div><span className="font-semibold text-muted-foreground mr-1">Location:</span> {analysis.contact_info.location}</div>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            )}
+
+                            {(resume.summary || analysis?.summary) && (
                                 <Card>
                                     <CardHeader>
                                         <CardTitle className="flex items-center gap-2 text-base">
-                                            <BookOpen className="h-4 w-4" /> AI Özeti
+                                            <BookOpen className="h-4 w-4" /> AI Summary
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <p className="text-sm text-gray-700 leading-relaxed">{resume.summary}</p>
+                                        <p className="text-sm text-foreground/80 leading-relaxed">{String(resume.summary || analysis?.summary)}</p>
                                     </CardContent>
                                 </Card>
                             )}
 
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {/* Category & Score */}
+                                {/* Category */}
                                 <Card>
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-base">Kategori</CardTitle>
+                                        <CardTitle className="text-base">Category</CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         {resume.category ? (
                                             <Badge variant="info" className="text-sm px-3 py-1">{resume.category}</Badge>
                                         ) : (
-                                            <p className="text-sm text-muted-foreground">Belirlenmedi</p>
+                                            <p className="text-sm text-muted-foreground">Not determined</p>
                                         )}
                                     </CardContent>
                                 </Card>
 
+                                {/* Match Score */}
                                 {analysis?.match_score !== undefined && (
                                     <Card>
                                         <CardHeader className="pb-3">
                                             <CardTitle className="text-base flex items-center gap-2">
-                                                <Star className="h-4 w-4 text-yellow-500" /> Uyum Skoru
+                                                <Star className="h-4 w-4 text-yellow-500" /> Match Score
                                             </CardTitle>
                                         </CardHeader>
                                         <CardContent>
@@ -204,40 +227,90 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                                 )}
                             </div>
 
-                            {/* Strengths */}
-                            {analysis?.strengths && analysis.strengths.length > 0 && (
+                            {/* Experience */}
+                            {analysis?.experience && (
                                 <Card>
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-base text-green-700">💪 Güçlü Yönler</CardTitle>
+                                        <CardTitle className="flex items-center gap-2 text-base">
+                                            <Briefcase className="h-4 w-4" /> Experience
+                                        </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <ul className="space-y-1.5">
-                                            {analysis.strengths.map((s, i) => (
-                                                <li key={i} className="flex items-start gap-2 text-sm">
-                                                    <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
-                                                    {s}
-                                                </li>
-                                            ))}
-                                        </ul>
+                                        {typeof analysis.experience === 'string' ? (
+                                            <p className="text-sm text-foreground/80 whitespace-pre-wrap">{analysis.experience}</p>
+                                        ) : Array.isArray(analysis.experience) ? (
+                                            <div className="space-y-4">
+                                                {analysis.experience.map((exp: any, i: number) => (
+                                                    <div key={i}>
+                                                        {typeof exp === 'string' ? (
+                                                            <p className="text-sm text-foreground/80">{exp}</p>
+                                                        ) : (
+                                                            <div className="space-y-1">
+                                                                <div className="font-semibold">
+                                                                    {exp.position} {exp.position && exp.company ? '-' : ''} {exp.company}
+                                                                </div>
+                                                                <div className="text-xs text-muted-foreground">{exp.duration}</div>
+                                                                <p className="text-sm text-foreground/80">{exp.description}</p>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-foreground/80">{JSON.stringify(analysis.experience)}</p>
+                                        )}
                                     </CardContent>
                                 </Card>
                             )}
 
-                            {/* Improvement Areas */}
-                            {analysis?.improvement_areas && analysis.improvement_areas.length > 0 && (
+                            {/* Education */}
+                            {analysis?.education && (
                                 <Card>
                                     <CardHeader className="pb-3">
-                                        <CardTitle className="text-base text-orange-700">🎯 Gelişim Alanları</CardTitle>
+                                        <CardTitle className="flex items-center gap-2 text-base">
+                                            <BookOpen className="h-4 w-4" /> Education
+                                        </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <ul className="space-y-1.5">
-                                            {analysis.improvement_areas.map((a, i) => (
-                                                <li key={i} className="flex items-start gap-2 text-sm">
-                                                    <AlertCircle className="h-4 w-4 text-orange-400 flex-shrink-0 mt-0.5" />
-                                                    {a}
-                                                </li>
+                                        {typeof analysis.education === 'string' ? (
+                                            <p className="text-sm text-foreground/80 whitespace-pre-wrap">{analysis.education}</p>
+                                        ) : Array.isArray(analysis.education) ? (
+                                            <div className="space-y-4">
+                                                {analysis.education.map((edu: any, i: number) => (
+                                                    <div key={i}>
+                                                        {typeof edu === 'string' ? (
+                                                            <p className="text-sm text-foreground/80">{edu}</p>
+                                                        ) : (
+                                                            <div className="space-y-1">
+                                                                <div className="font-semibold">{edu.institution}</div>
+                                                                <div className="text-sm">
+                                                                    {edu.degree} {edu.degree && edu.field ? 'in' : ''} {edu.field}
+                                                                </div>
+                                                                <div className="text-xs text-muted-foreground">{edu.year}</div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-foreground/80">{JSON.stringify(analysis.education)}</p>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            )}
+
+                            {/* Languages */}
+                            {analysis?.languages && analysis.languages.length > 0 && (
+                                <Card>
+                                    <CardHeader className="pb-3">
+                                        <CardTitle className="text-base">Languages</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="flex flex-wrap gap-2">
+                                            {analysis.languages.map((lang, i) => (
+                                                <Badge key={i} variant="info">{lang}</Badge>
                                             ))}
-                                        </ul>
+                                        </div>
                                     </CardContent>
                                 </Card>
                             )}
@@ -248,7 +321,7 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                             {analysis?.skills && analysis.skills.length > 0 && (
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base">Teknik Beceriler</CardTitle>
+                                        <CardTitle className="text-base">Technical Skills</CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="flex flex-wrap gap-2">
@@ -263,7 +336,7 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                             {analysis?.keywords && analysis.keywords.length > 0 && (
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base">Anahtar Kelimeler</CardTitle>
+                                        <CardTitle className="text-base">Keywords</CardTitle>
                                     </CardHeader>
                                     <CardContent>
                                         <div className="flex flex-wrap gap-2">
@@ -275,46 +348,16 @@ export default function ResumeShow({ auth, resume }: ResumeShowProps) {
                                 </Card>
                             )}
 
-                            {analysis?.languages && analysis.languages.length > 0 && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="text-base">Diller</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="flex flex-wrap gap-2">
-                                            {analysis.languages.map((lang, i) => (
-                                                <Badge key={i} variant="info">{lang}</Badge>
-                                            ))}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            )}
-
                             {analysis?.experience_years !== undefined && (
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base">Deneyim</CardTitle>
+                                        <CardTitle className="text-base">Experience</CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <p className="text-2xl font-bold">{analysis.experience_years} <span className="text-base font-normal text-muted-foreground">yıl</span></p>
+                                        <p className="text-2xl font-bold">{analysis.experience_years} <span className="text-base font-normal text-muted-foreground">year(s)</span></p>
                                     </CardContent>
                                 </Card>
                             )}
-                        </TabsContent>
-
-                        {/* Raw Data Tab */}
-                        <TabsContent value="raw">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="text-base">Ham Analiz Verisi</CardTitle>
-                                    <CardDescription>AI'dan dönen ham JSON verisi</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <pre className="rounded-lg bg-gray-50 p-4 text-xs overflow-auto max-h-96 text-gray-800">
-                                        {JSON.stringify(resume.analysis_data, null, 2)}
-                                    </pre>
-                                </CardContent>
-                            </Card>
                         </TabsContent>
                     </Tabs>
                 )}

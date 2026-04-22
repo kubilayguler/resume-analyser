@@ -37,6 +37,12 @@ class JobWebController extends Controller
             $query->where('category', $request->category);
         }
 
+        if (!$isEmployer && $user) {
+            $query->withExists(['resumes as has_applied' => function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            }]);
+        }
+
         return Inertia::render('Jobs/Index', [
             'jobs'    => $query->paginate(10),
             'filters' => $request->only('search', 'category'),
@@ -72,13 +78,13 @@ class JobWebController extends Controller
         $user = $request->user();
         $job  = $user->jobListings()->create($data);
 
-        return redirect("/jobs/{$job->id}")->with('success', 'İlan başarıyla oluşturuldu!');
+        return redirect("/jobs/{$job->id}")->with('success', 'Listing created successfully!');
     }
 
     /**
      * GET /jobs/{job} — job detail.
      */
-    public function show(Request $request, Job $job): Response
+    public function show(Request $request, Job $job, \App\Services\AIService $aiService): Response
     {
         $user       = $request->user();
         $isEmployer = $user && $user->isEmployer();
@@ -87,6 +93,29 @@ class JobWebController extends Controller
         $applicants = $isOwner
             ? $job->resumes()->with('user:id,username,email')->latest()->get()
             : collect();
+
+        // Compute similarity match if missing (for employer only)
+        if ($isOwner) {
+            foreach ($applicants as $resume) {
+                if ($resume->analysis_data && !isset($resume->analysis_data['match'])) {
+                    $cvAnalysis = isset($resume->analysis_data['analysis']) ? $resume->analysis_data['analysis'] : $resume->analysis_data;
+                    $match = $aiService->calculateSimilarity($cvAnalysis, $job->job_description ?? '');
+                    if ($match && !isset($match['error'])) {
+                        $newData = $resume->analysis_data;
+                        $newData['match'] = $match;
+                        $resume->analysis_data = $newData;
+                        $resume->save();
+                    }
+                }
+            }
+            
+            // Sort applicants desc by match percentage
+            $applicants = $applicants->sortByDesc(function ($resume) {
+                return $resume->analysis_data['match']['match_percentage'] 
+                    ?? $resume->analysis_data['match']['overall_score'] 
+                    ?? 0;
+            })->values();
+        }
 
         $userResumes = (!$isEmployer && $user)
             ? $user->resumes()->get()
@@ -133,7 +162,7 @@ class JobWebController extends Controller
 
         $job->update($data);
 
-        return redirect("/jobs/{$job->id}")->with('success', 'İlan başarıyla güncellendi!');
+        return redirect("/jobs/{$job->id}")->with('success', 'Listing updated successfully!');
     }
 
     /**
@@ -144,7 +173,7 @@ class JobWebController extends Controller
         $this->authorize('delete', $job);
         $job->delete();
 
-        return redirect('/jobs')->with('success', 'İlan silindi.');
+        return redirect('/jobs')->with('success', 'Listing deleted.');
     }
 
     /**
@@ -155,7 +184,7 @@ class JobWebController extends Controller
         $this->authorize('update', $job);
         $job->update(['is_active' => ! $job->is_active]);
 
-        return back()->with('success', $job->is_active ? 'İlan aktife alındı.' : 'İlan pasife alındı.');
+        return back()->with('success', $job->is_active ? 'Listing activated.' : 'Listing deactivated.');
     }
 
     /**
@@ -176,6 +205,22 @@ class JobWebController extends Controller
         // Attach to job (update job_id on resume)
         $resume->update(['job_id' => $job->id, 'is_general' => false]);
 
-        return back()->with('success', 'Başvurunuz alındı!');
+        return back()->with('success', 'Your application has been submitted!');
+    }
+
+    /**
+     * DELETE /jobs/{job}/withdraw — job seeker withdraws their application.
+     */
+    public function withdraw(Request $request, Job $job): RedirectResponse
+    {
+        $user = $request->user();
+        
+        $resume = $user->resumes()->where('job_id', $job->id)->first();
+        if ($resume) {
+            $resume->update(['job_id' => null, 'is_general' => true]);
+            return back()->with('success', 'Your application has been withdrawn.');
+        }
+
+        return back()->with('error', 'No active application found.');
     }
 }

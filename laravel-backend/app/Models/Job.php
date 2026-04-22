@@ -59,4 +59,9 @@ class Job extends Model
     {
         return $query->where('is_active', true);
     }
+
+    public function skills(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class);
+    }
 }

@@ -22,7 +22,7 @@ Tam interaktif dokümantasyon: `http://localhost:5000/docs`
 ### `.env` örneği
 
 ```
-GEMINI_API_KEY=your_gemini_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
 ```
 
 ---

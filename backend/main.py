@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from contextlib import asynccontextmanager
 
 from src.core.ml_models import classification_model
-from src.routers import classification, analyze
+from src.routers import classification, analyze, questions, similarity
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +64,8 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 # --- Routers ---
 app.include_router(classification.router)
 app.include_router(analyze.router)
+app.include_router(questions.router)
+app.include_router(similarity.router)
 
 
 @app.get("/")

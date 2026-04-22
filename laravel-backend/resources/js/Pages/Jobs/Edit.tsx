@@ -39,7 +39,7 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
     };
 
     const handleDelete = () => {
-        if (confirm('Bu ilanı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.')) {
+        if (confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
             router.delete(`/jobs/${job.id}`);
         }
     };
@@ -55,7 +55,7 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                             <Link href={`/jobs/${job.id}`}><ArrowLeft className="h-4 w-4" /></Link>
                         </Button>
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900">İlanı Düzenle</h1>
+                            <h1 className="text-2xl font-bold text-foreground">İlanı Düzenle</h1>
                             <p className="text-muted-foreground text-sm">{job.title}</p>
                         </div>
                     </div>
@@ -155,7 +155,7 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                                     type="checkbox"
                                     checked={data.is_active}
                                     onChange={(e) => setData('is_active', e.target.checked)}
-                                    className="h-4 w-4 rounded border-gray-300"
+                                    className="h-4 w-4 rounded border-border"
                                 />
                                 <label htmlFor="is_active" className="text-sm font-medium">İlan aktif</label>
                             </div>

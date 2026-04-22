@@ -49,7 +49,7 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
 
     return (
         <AppLayout>
-            <Head title="Yeni İlan Oluştur" />
+            <Head title="Post a New Job" />
 
             <div className="max-w-2xl space-y-6">
                 <div className="flex items-center gap-3">
@@ -57,23 +57,23 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                         <Link href="/jobs"><ArrowLeft className="h-4 w-4" /></Link>
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Yeni İş İlanı</h1>
-                        <p className="text-muted-foreground text-sm">Detaylı bir ilan oluşturun</p>
+                        <h1 className="text-2xl font-bold text-foreground">New Job Listing</h1>
+                        <p className="text-muted-foreground text-sm">Create a detailed job listing</p>
                     </div>
                 </div>
 
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <Briefcase className="h-5 w-5" /> İlan Detayları
+                            <Briefcase className="h-5 w-5" /> Listing Details
                         </CardTitle>
-                        <CardDescription>Adayların görüntüleyeceği bilgileri doldurun</CardDescription>
+                        <CardDescription>Fill in the information candidates will see</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-5">
                             <FormField
-                                label="İlan Başlığı *"
-                                placeholder="örn: Senior Frontend Developer"
+                                label="Job Title *"
+                                placeholder="e.g. Senior Frontend Developer"
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 error={errors.title}
@@ -81,15 +81,15 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    label="Şirket Adı *"
-                                    placeholder="örn: TechCorp A.Ş."
+                                    label="Company Name *"
+                                    placeholder="e.g. TechCorp Inc."
                                     value={data.company}
                                     onChange={(e) => setData('company', e.target.value)}
                                     error={errors.company}
                                 />
                                 <FormField
-                                    label="Konum *"
-                                    placeholder="örn: İstanbul / Uzaktan"
+                                    label="Location *"
+                                    placeholder="e.g. Istanbul / Remote"
                                     value={data.location}
                                     onChange={(e) => setData('location', e.target.value)}
                                     error={errors.location}
@@ -97,14 +97,14 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="category">Kategori</Label>
+                                <Label htmlFor="category">Category</Label>
                                 <select
                                     id="category"
                                     value={data.category}
                                     onChange={(e) => setData('category', e.target.value)}
                                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                 >
-                                    <option value="">Kategori seçin (isteğe bağlı)</option>
+                                    <option value="">Select category (optional)</option>
                                     {JOB_CATEGORIES.map((c) => (
                                         <option key={c} value={c}>{c}</option>
                                     ))}
@@ -114,7 +114,7 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    label="Min. Maaş (TL)"
+                                    label="Min. Salary"
                                     type="number"
                                     placeholder="30000"
                                     value={data.salary_min}
@@ -122,7 +122,7 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                                     error={errors.salary_min}
                                 />
                                 <FormField
-                                    label="Max. Maaş (TL)"
+                                    label="Max. Salary"
                                     type="number"
                                     placeholder="50000"
                                     value={data.salary_max}
@@ -132,10 +132,10 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="description">İş Tanımı *</Label>
+                                <Label htmlFor="description">Job Description *</Label>
                                 <Textarea
                                     id="description"
-                                    placeholder="Pozisyon hakkında detaylı bilgi verin…"
+                                    placeholder="Provide detailed information about the role…"
                                     rows={5}
                                     value={data.job_description}
                                     onChange={(e) => setData('job_description', e.target.value)}
@@ -145,10 +145,10 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="requirements">Gereksinimler</Label>
+                                <Label htmlFor="requirements">Requirements</Label>
                                 <Textarea
                                     id="requirements"
-                                    placeholder="Aday için aranan teknik ve kişisel gereksinimler…"
+                                    placeholder="Technical and personal requirements for candidates…"
                                     rows={4}
                                     value={data.requirements}
                                     onChange={(e) => setData('requirements', e.target.value)}
@@ -161,20 +161,20 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                                     type="checkbox"
                                     checked={data.is_active}
                                     onChange={(e) => setData('is_active', e.target.checked)}
-                                    className="h-4 w-4 rounded border-gray-300"
+                                    className="h-4 w-4 rounded border-border"
                                 />
                                 <label htmlFor="is_active" className="text-sm font-medium">
-                                    İlanı hemen yayınla
+                                    Publish listing immediately
                                 </label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing} className="flex-1">
                                     <Save className="h-4 w-4" />
-                                    {processing ? 'Kaydediliyor…' : 'İlan Oluştur'}
+                                    {processing ? 'Saving…' : 'Create Listing'}
                                 </Button>
                                 <Button type="button" variant="outline" asChild>
-                                    <Link href="/jobs">İptal</Link>
+                                    <Link href="/jobs">Cancel</Link>
                                 </Button>
                             </div>
                         </form>

@@ -152,11 +152,17 @@ class ResumeController extends Controller
         }
 
         // Analiz sonuçlarını DB'ye kaydet
+        $analysisData = $result['analysis'] ?? null;
+        if (is_array($analysisData) && isset($result['match'])) {
+            $analysisData['match'] = $result['match'];
+        }
+
         $resume->update([
-            'analysis_data'   => $result['analysis'] ?? null,
+            'analysis_data'   => $analysisData,
             'analysis_method' => 'gemini',
             'category'        => $result['category'] ?? $resume->category,
             'summary'         => $result['summary'] ?? null,
+            'embedding'       => isset($result['embedding']) ? json_encode($result['embedding']) : null,
         ]);
 
         return response()->json(array_merge(

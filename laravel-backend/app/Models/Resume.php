@@ -22,8 +22,11 @@ class Resume extends Model
         'analysis_method',
         'category',
         'summary',
+        'embedding',
         'is_analyzed',
         'is_general',
+        'is_profile',
+        'applicant_status',
     ];
 
     protected function casts(): array
@@ -32,6 +35,7 @@ class Resume extends Model
             'analysis_data' => 'array',
             'is_analyzed'   => 'boolean',
             'is_general'    => 'boolean',
+            'is_profile'    => 'boolean',
             'file_size'     => 'integer',
         ];
     }
@@ -51,5 +55,10 @@ class Resume extends Model
     public function isAnalyzed(): bool
     {
         return ! is_null($this->analysis_data);
+    }
+
+    public function skills(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class);
     }
 }

@@ -25,13 +25,13 @@ export default function Login({ errors = {} }: LoginProps) {
 
     return (
         <GuestLayout>
-            <Head title="Giriş Yap" />
+            <Head title="Login" />
 
             <div className="w-full max-w-md mt-6">
-                <Card className="shadow-lg border-0 ring-1 ring-gray-200">
+                <Card className="shadow-lg border-0 ring-1 ring-border">
                     <CardHeader className="text-center pb-4">
-                        <CardTitle className="text-2xl font-bold">Tekrar Hoş Geldiniz</CardTitle>
-                        <CardDescription>Hesabınıza giriş yapın</CardDescription>
+                        <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
+                        <CardDescription>Sign in to your account</CardDescription>
                     </CardHeader>
 
                     <CardContent>
@@ -44,10 +44,10 @@ export default function Login({ errors = {} }: LoginProps) {
 
                         <form onSubmit={submit} className="space-y-4">
                             <FormField
-                                label="E-posta"
+                                label="Email"
                                 id="email"
                                 type="email"
-                                placeholder="ornek@mail.com"
+                                placeholder="example@mail.com"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 error={errors.email}
@@ -56,7 +56,7 @@ export default function Login({ errors = {} }: LoginProps) {
                             />
 
                             <FormField
-                                label="Şifre"
+                                label="Password"
                                 id="password"
                                 type="password"
                                 placeholder="••••••••"
@@ -72,24 +72,24 @@ export default function Login({ errors = {} }: LoginProps) {
                                     type="checkbox"
                                     checked={data.remember}
                                     onChange={(e) => setData('remember', e.target.checked)}
-                                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    className="h-4 w-4 rounded border-border text-blue-600 focus:ring-blue-500"
                                 />
-                                <label htmlFor="remember" className="text-sm text-gray-600">
-                                    Beni hatırla
+                                <label htmlFor="remember" className="text-sm text-muted-foreground">
+                                    Remember me
                                 </label>
                             </div>
 
                             <Button type="submit" className="w-full" disabled={processing}>
                                 <LogIn className="h-4 w-4" />
-                                {processing ? 'Giriş yapılıyor…' : 'Giriş Yap'}
+                                {processing ? 'Signing in…' : 'Sign In'}
                             </Button>
                         </form>
                     </CardContent>
 
-                    <CardFooter className="justify-center text-sm text-gray-600">
-                        Hesabınız yok mu?&nbsp;
+                    <CardFooter className="justify-center text-sm text-muted-foreground">
+                        Don't have an account?&nbsp;
                         <Link href="/register" className="font-medium text-blue-600 hover:underline">
-                            Kayıt olun
+                            Sign up
                         </Link>
                     </CardFooter>
                 </Card>

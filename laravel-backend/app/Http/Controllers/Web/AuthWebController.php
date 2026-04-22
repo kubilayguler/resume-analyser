@@ -40,7 +40,7 @@ class AuthWebController extends Controller
 
         Auth::login($user);
 
-        return redirect('/dashboard')->with('success', 'Hesabınız başarıyla oluşturuldu!');
+        return redirect('/dashboard')->with('success', 'Your account was created successfully!');
     }
 
     // ── Login ─────────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ class AuthWebController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended('/dashboard')->with('success', 'Başarıyla giriş yaptınız.');
+        return redirect()->intended('/dashboard')->with('success', 'You have successfully logged in.');
     }
 
     // ── Logout ────────────────────────────────────────────────────────────────
@@ -77,6 +77,6 @@ class AuthWebController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login')->with('success', 'Başarıyla çıkış yaptınız.');
+        return redirect('/login')->with('success', 'You have successfully logged out.');
     }
 }

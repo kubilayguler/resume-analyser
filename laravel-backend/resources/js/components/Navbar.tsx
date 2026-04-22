@@ -4,18 +4,23 @@ import { usePage } from '@inertiajs/react';
 import type { PageProps } from '@/types';
 import {
     Briefcase, FileText, User, LogOut, Menu, X, Bell, ChevronDown,
-    LayoutDashboard, Users, PlusCircle,
+    LayoutDashboard, Users, PlusCircle, Sun, Moon,
+    Settings, ClipboardList, Video,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/useTheme';
+import { Logo } from '@/components/Logo';
 
 export default function Navbar() {
-    const { auth } = usePage<PageProps>().props;
+    const { auth, notifications_unread } = usePage<PageProps>().props;
     const user = auth.user;
     const isEmployer = user?.role === 'EMPLOYER';
+    const unread = notifications_unread ?? 0;
     const [mobileOpen, setMobileOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
+    const { theme, toggle: toggleTheme } = useTheme();
 
     const handleLogout = (e: React.FormEvent) => {
         e.preventDefault();
@@ -25,26 +30,27 @@ export default function Navbar() {
     const navLinks = isEmployer
         ? [
             { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-            { href: '/jobs', label: 'İlanlarım', icon: Briefcase },
-            { href: '/jobs/create', label: 'İlan Oluştur', icon: PlusCircle },
-            { href: '/employer/applicants', label: 'Başvurular', icon: Users },
+            { href: '/jobs', label: 'My Listings', icon: Briefcase },
+            { href: '/jobs/create', label: 'Post a Job', icon: PlusCircle },
+            { href: '/employer/applicants', label: 'Applications', icon: Users },
+            { href: '/employer/candidates', label: 'Candidates', icon: User },
+            { href: '/assessments', label: 'Tests', icon: ClipboardList },
+            { href: '/interviews', label: 'Interviews', icon: Video },
         ]
         : [
             { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-            { href: '/jobs', label: 'İş İlanları', icon: Briefcase },
-            { href: '/resumes', label: 'CV\'lerim', icon: FileText },
+            { href: '/jobs', label: 'Job Listings', icon: Briefcase },
+            { href: '/resumes', label: 'My CVs', icon: FileText },
+            { href: '/applicant/applications', label: 'Applications', icon: ClipboardList },
         ];
 
     return (
-        <nav className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur shadow-sm">
+        <nav className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur shadow-sm">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="flex h-16 items-center justify-between">
                     {/* Logo */}
-                    <Link href="/dashboard" className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
-                            <Briefcase className="h-4 w-4 text-white" />
-                        </div>
-                        <span className="text-lg font-bold text-gray-900">TalentBridge</span>
+                    <Link href="/dashboard" className="flex items-center">
+                        <Logo href="" />
                     </Link>
 
                     {/* Desktop nav */}
@@ -55,7 +61,7 @@ export default function Navbar() {
                                 href={href}
                                 className={cn(
                                     'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                                    'text-gray-600 hover:text-gray-900 hover:bg-gray-100',
+                                    'text-muted-foreground hover:text-foreground hover:bg-muted',
                                 )}
                             >
                                 <Icon className="h-4 w-4" />
@@ -66,38 +72,59 @@ export default function Navbar() {
 
                     {/* User menu */}
                     <div className="hidden md:flex items-center gap-2">
+
                         <Badge variant={isEmployer ? 'info' : 'success'} className="text-xs">
-                            {isEmployer ? 'İşveren' : 'Aday'}
+                            {isEmployer ? 'Employer' : 'Applicant'}
                         </Badge>
+
+                        {/* Notification bell */}
+                        {!isEmployer && (
+                            <Link href="/notifications" className="relative p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+                                <Bell className="h-5 w-5" />
+                                {unread > 0 && (
+                                    <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                                        {unread > 9 ? '9+' : unread}
+                                    </span>
+                                )}
+                            </Link>
+                        )}
 
                         <div className="relative">
                             <button
                                 onClick={() => setProfileOpen((o) => !o)}
-                                className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-gray-50 transition-colors"
+                                className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                             >
-                                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-blue-700 text-xs font-bold uppercase">
-                                    {user?.username?.[0] ?? '?'}
-                                </div>
-                                <span className="max-w-[120px] truncate">{user?.username}</span>
-                                <ChevronDown className="h-3 w-3 text-gray-500" />
+                                <Settings className="h-5 w-5 " />
                             </button>
 
                             {profileOpen && (
-                                <div className="absolute right-0 mt-1 w-48 rounded-lg border bg-white shadow-lg py-1 z-50">
+                                <div className="absolute right-0 mt-1 w-48 rounded-lg border bg-popover text-popover-foreground shadow-lg z-50">
                                     <Link
                                         href="/profile"
-                                        className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                                        className="flex w-full h-full items-center gap-2 px-3 py-2 text-sm rounded-t-lg hover:bg-muted"
                                         onClick={() => setProfileOpen(false)}
                                     >
-                                        <User className="h-4 w-4" /> Profil
+                                        <User className="h-4 w-4" /> Profile
                                     </Link>
-                                    <div className="border-t my-1" />
+
+                                    <div className="border-t" />
+
+                                    <button
+                                        onClick={toggleTheme}
+                                        className="flex w-full h-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                                        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                                    >
+                                        {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+                                    </button>
+
+                                    <div className="border-t" />
+
                                     <form onSubmit={handleLogout}>
                                         <button
                                             type="submit"
-                                            className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                                            className="flex w-full h-full items-center gap-2 px-3 py-2 text-sm text-red-500 rounded-b-lg hover:bg-muted"
                                         >
-                                            <LogOut className="h-4 w-4" /> Çıkış Yap
+                                            <LogOut className="h-4 w-4" /> Log Out
                                         </button>
                                     </form>
                                 </div>
@@ -107,7 +134,7 @@ export default function Navbar() {
 
                     {/* Mobile hamburger */}
                     <button
-                        className="md:hidden p-2 rounded-md hover:bg-gray-100"
+                        className="md:hidden p-2 rounded-md text-foreground hover:bg-muted"
                         onClick={() => setMobileOpen((o) => !o)}
                     >
                         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -116,30 +143,32 @@ export default function Navbar() {
             </div>
 
             {/* Mobile menu */}
-            {mobileOpen && (
-                <div className="md:hidden border-t bg-white px-4 py-3 space-y-1">
-                    {navLinks.map(({ href, label, icon: Icon }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
-                            onClick={() => setMobileOpen(false)}
-                        >
-                            <Icon className="h-4 w-4" /> {label}
-                        </Link>
-                    ))}
-                    <div className="border-t pt-2 mt-2">
-                        <Link href="/profile" className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md">
-                            <User className="h-4 w-4" /> Profil
-                        </Link>
-                        <form onSubmit={handleLogout}>
-                            <button type="submit" className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md">
-                                <LogOut className="h-4 w-4" /> Çıkış Yap
-                            </button>
-                        </form>
+            {
+                mobileOpen && (
+                    <div className="md:hidden border-t bg-background px-4 py-3 space-y-1">
+                        {navLinks.map(({ href, label, icon: Icon }) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                                onClick={() => setMobileOpen(false)}
+                            >
+                                <Icon className="h-4 w-4" /> {label}
+                            </Link>
+                        ))}
+                        <div className="border-t pt-2 mt-2">
+                            <Link href="/profile" className="flex items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-muted rounded-md">
+                                <User className="h-4 w-4" /> Profile
+                            </Link>
+                            <form onSubmit={handleLogout}>
+                                <button type="submit" className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md">
+                                    <LogOut className="h-4 w-4" /> Log Out
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                </div>
-            )}
-        </nav>
+                )
+            }
+        </nav >
     );
 }

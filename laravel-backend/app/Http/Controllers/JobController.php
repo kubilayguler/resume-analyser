@@ -99,16 +99,30 @@ class JobController extends Controller
     /**
      * GET /api/jobs/{job}/applicants  — bu ilana başvuranların özgeçmişleri
      */
-    public function applicants(Request $request, Job $job): JsonResponse
+    public function applicants(Request $request, Job $job, \App\Services\AIService $aiService): JsonResponse
     {
         $this->authorize('viewApplicants', $job);
 
-        $resumes = $job->resumes()
+        $paginator = $job->resumes()
             ->with('user:id,username,email,title,location,is_open_to_work')
             ->latest()
             ->paginate(20);
 
-        return response()->json($resumes);
+        // Compute similarity match if missing
+        foreach ($paginator->items() as $resume) {
+            if ($resume->analysis_data && !isset($resume->analysis_data['match'])) {
+                $cvAnalysis = isset($resume->analysis_data['analysis']) ? $resume->analysis_data['analysis'] : $resume->analysis_data;
+                $match = $aiService->calculateSimilarity($cvAnalysis, $job->job_description ?? '');
+                if ($match && !isset($match['error'])) {
+                    $newData = $resume->analysis_data;
+                    $newData['match'] = $match;
+                    $resume->analysis_data = $newData;
+                    $resume->save();
+                }
+            }
+        }
+
+        return response()->json($paginator);
     }
 
     // -------------------------------------------------------------------------

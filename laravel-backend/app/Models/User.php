@@ -63,4 +63,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Resume::class);
     }
+
+    public function skills(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Skill::class);
+    }
 }
+

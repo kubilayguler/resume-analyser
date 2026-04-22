@@ -17,6 +17,7 @@ interface DashboardProps extends PageProps {
         totalJobs?: number;
         activeJobs?: number;
         totalApplicants?: number;
+        analyzedApplicants?: number;
         totalResumes?: number;
         analyzedResumes?: number;
         pendingResumes?: number;
@@ -56,19 +57,20 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
     return (
         <>
             {/* Stats */}
-            <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard title="Toplam İlan" value={stats.totalJobs ?? 0} description="Tüm ilanlarınız" icon={Briefcase} color="bg-blue-50 text-blue-600" />
-                <StatCard title="Aktif İlan" value={stats.activeJobs ?? 0} description="Şu an yayında" icon={TrendingUp} color="bg-green-50 text-green-600" />
-                <StatCard title="Toplam Başvuru" value={stats.totalApplicants ?? 0} description="Tüm ilanlar için" icon={Users} color="bg-purple-50 text-purple-600" />
+            <div className="grid gap-4 sm:grid-cols-4">
+                <StatCard title="Total Listings" value={stats.totalJobs ?? 0} description="All your listings" icon={Briefcase} color="bg-blue-50 text-blue-600" />
+                <StatCard title="Active Listings" value={stats.activeJobs ?? 0} description="Currently live" icon={TrendingUp} color="bg-green-50 text-green-600" />
+                <StatCard title="Total Applications" value={stats.totalApplicants ?? 0} description="Across all listings" icon={Users} color="bg-purple-50 text-purple-600" />
+                <StatCard title="Analyzed CVs" value={stats.analyzedApplicants ?? 0} description="AI analysis complete" icon={CheckCircle2} color="bg-orange-50 text-orange-600" />
             </div>
 
             {/* Actions */}
             <div className="flex flex-wrap gap-3">
                 <Button asChild>
-                    <Link href="/jobs/create"><PlusCircle className="h-4 w-4" /> Yeni İlan Oluştur</Link>
+                    <Link href="/jobs/create"><PlusCircle className="h-4 w-4" /> Post a New Job</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                    <Link href="/employer/applicants"><Users className="h-4 w-4" /> Başvuruları Görüntüle</Link>
+                    <Link href="/employer/applicants"><Users className="h-4 w-4" /> View Applications</Link>
                 </Button>
             </div>
 
@@ -76,20 +78,20 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
-                        <CardTitle>Son İlanlar</CardTitle>
-                        <CardDescription>En son oluşturduğunuz iş ilanları</CardDescription>
+                        <CardTitle>Recent Listings</CardTitle>
+                        <CardDescription>Your most recently posted listings</CardDescription>
                     </div>
                     <Button variant="ghost" size="sm" asChild>
-                        <Link href="/jobs">Tümünü Gör <ArrowRight className="h-4 w-4" /></Link>
+                        <Link href="/jobs">View All <ArrowRight className="h-4 w-4" /></Link>
                     </Button>
                 </CardHeader>
                 <CardContent>
                     {recentJobs.length === 0 ? (
                         <div className="text-center py-10 text-muted-foreground">
                             <Briefcase className="mx-auto h-10 w-10 mb-3 opacity-30" />
-                            <p>Henüz ilan oluşturmadınız.</p>
+                            <p>You haven't posted any listings yet.</p>
                             <Button asChild className="mt-4" size="sm">
-                                <Link href="/jobs/create">İlk İlanınızı Oluşturun</Link>
+                                <Link href="/jobs/create">Post Your First Listing</Link>
                             </Button>
                         </div>
                     ) : (
@@ -98,20 +100,20 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
                                 <Link
                                     key={job.id}
                                     href={`/jobs/${job.id}`}
-                                    className="flex items-center justify-between rounded-lg border p-4 hover:bg-gray-50 transition-colors"
+                                    className="flex items-center justify-between rounded-lg border p-4 hover:bg-muted/50 transition-colors"
                                 >
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <p className="font-medium truncate">{job.title}</p>
                                             <Badge variant={job.is_active ? 'success' : 'outline'}>
-                                                {job.is_active ? 'Aktif' : 'Pasif'}
+                                                {job.is_active ? 'Active' : 'Inactive'}
                                             </Badge>
                                         </div>
                                         <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                                             <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>
                                             <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{formatDate(job.created_at)}</span>
                                             {job.resumes_count !== undefined && (
-                                                <span className="flex items-center gap-1"><Users className="h-3 w-3" />{job.resumes_count} başvuru</span>
+                                                <span className="flex items-center gap-1"><Users className="h-3 w-3" />{job.resumes_count} application(s)</span>
                                             )}
                                         </div>
                                     </div>
@@ -131,18 +133,18 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
         <>
             {/* Stats */}
             <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard title="Toplam CV" value={stats.totalResumes ?? 0} description="Yüklenen tüm CV'ler" icon={FileText} color="bg-blue-50 text-blue-600" />
-                <StatCard title="Analiz Edildi" value={stats.analyzedResumes ?? 0} description="AI analizi tamamlandı" icon={CheckCircle2} color="bg-green-50 text-green-600" />
-                <StatCard title="Bekliyor" value={stats.pendingResumes ?? 0} description="Analiz bekleniyor" icon={AlertCircle} color="bg-yellow-50 text-yellow-600" />
+                <StatCard title="Total CVs" value={stats.totalResumes ?? 0} description="All uploaded CVs" icon={FileText} color="bg-blue-50 text-blue-600" />
+                <StatCard title="Analyzed" value={stats.analyzedResumes ?? 0} description="AI analysis complete" icon={CheckCircle2} color="bg-green-50 text-green-600" />
+                <StatCard title="Pending" value={stats.pendingResumes ?? 0} description="Awaiting analysis" icon={AlertCircle} color="bg-yellow-50 text-yellow-600" />
             </div>
 
             {/* Actions */}
             <div className="flex flex-wrap gap-3">
                 <Button asChild>
-                    <Link href="/resumes"><PlusCircle className="h-4 w-4" /> CV Yükle</Link>
+                    <Link href="/resumes"><PlusCircle className="h-4 w-4" /> Upload CV</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                    <Link href="/jobs"><Briefcase className="h-4 w-4" /> İş İlanlarını Keşfet</Link>
+                    <Link href="/jobs"><Briefcase className="h-4 w-4" /> Browse Job Listings</Link>
                 </Button>
             </div>
 
@@ -151,20 +153,20 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                            <CardTitle>CV'lerim</CardTitle>
-                            <CardDescription>Yüklenmiş CV'leriniz</CardDescription>
+                            <CardTitle>My CVs</CardTitle>
+                            <CardDescription>Your uploaded CVs</CardDescription>
                         </div>
                         <Button variant="ghost" size="sm" asChild>
-                            <Link href="/resumes">Tümü <ArrowRight className="h-4 w-4" /></Link>
+                            <Link href="/resumes">All <ArrowRight className="h-4 w-4" /></Link>
                         </Button>
                     </CardHeader>
                     <CardContent>
                         {recentResumes.length === 0 ? (
                             <div className="text-center py-8 text-muted-foreground">
                                 <FileText className="mx-auto h-8 w-8 mb-2 opacity-30" />
-                                <p className="text-sm">Henüz CV yüklemediniz.</p>
+                                <p className="text-sm">You haven't uploaded any CVs yet.</p>
                                 <Button asChild className="mt-3" size="sm">
-                                    <Link href="/resumes">CV Yükle</Link>
+                                    <Link href="/resumes">Upload CV</Link>
                                 </Button>
                             </div>
                         ) : (
@@ -173,14 +175,14 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                                     <Link
                                         key={resume.id}
                                         href={`/resumes/${resume.id}`}
-                                        className="flex items-center justify-between rounded-lg border p-3 hover:bg-gray-50 transition-colors"
+                                        className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                                     >
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium truncate">{resume.original_filename}</p>
                                             <p className="text-xs text-muted-foreground mt-0.5">{formatDate(resume.created_at)}</p>
                                         </div>
                                         <Badge variant={resume.is_analyzed ? 'success' : 'warning'} className="ml-2 flex-shrink-0">
-                                            {resume.is_analyzed ? 'Analiz Edildi' : 'Bekliyor'}
+                                            {resume.is_analyzed ? 'Analyzed' : 'Pending'}
                                         </Badge>
                                     </Link>
                                 ))}
@@ -193,23 +195,23 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                            <CardTitle>Güncel İlanlar</CardTitle>
-                            <CardDescription>En son iş ilanları</CardDescription>
+                            <CardTitle>Recent Job Listings</CardTitle>
+                            <CardDescription>Latest job listings</CardDescription>
                         </div>
                         <Button variant="ghost" size="sm" asChild>
-                            <Link href="/jobs">Tümü <ArrowRight className="h-4 w-4" /></Link>
+                            <Link href="/jobs">All <ArrowRight className="h-4 w-4" /></Link>
                         </Button>
                     </CardHeader>
                     <CardContent>
                         {recentJobs.length === 0 ? (
-                            <p className="text-sm text-muted-foreground text-center py-8">Henüz ilan bulunmuyor.</p>
+                            <p className="text-sm text-muted-foreground text-center py-8">No listings available yet.</p>
                         ) : (
                             <div className="space-y-2">
                                 {recentJobs.map((job) => (
                                     <Link
                                         key={job.id}
                                         href={`/jobs/${job.id}`}
-                                        className="flex items-center justify-between rounded-lg border p-3 hover:bg-gray-50 transition-colors"
+                                        className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/50 transition-colors"
                                     >
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium truncate">{job.title}</p>
@@ -241,13 +243,13 @@ export default function Dashboard({ auth, stats, recentJobs, recentResumes }: Da
             <div className="space-y-6">
                 {/* Welcome */}
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">
-                        Merhaba, {user.username} 👋
+                    <h1 className="text-2xl font-bold text-foreground">
+                        Hello, {user.username} 👋
                     </h1>
                     <p className="text-muted-foreground mt-1">
                         {isEmployer
-                            ? 'İlanlarınızı ve başvurularınızı buradan yönetin.'
-                            : 'CV\'lerinizi yönetin ve hayalinizdeki işi bulun.'}
+                            ? 'Manage your listings and applications here.'
+                            : 'Manage your CVs and find your dream job.'}
                     </p>
                 </div>
 

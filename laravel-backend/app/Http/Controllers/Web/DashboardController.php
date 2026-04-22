@@ -17,12 +17,13 @@ class DashboardController extends Controller
         $user = $request->user();
 
         if ($user->isEmployer()) {
-            $myJobs = $user->jobListings()->withCount('resumes')->latest()->get();
+            $myJobs = $user->jobListings()->withCount(['resumes', 'resumes as analyzed_resumes_count' => fn($q) => $q->where('is_analyzed', true)])->latest()->get();
 
             $stats = [
-                'totalJobs'       => $myJobs->count(),
-                'activeJobs'      => $myJobs->where('is_active', true)->count(),
-                'totalApplicants' => $myJobs->sum('resumes_count'),
+                'totalJobs'           => $myJobs->count(),
+                'activeJobs'          => $myJobs->where('is_active', true)->count(),
+                'totalApplicants'     => $myJobs->sum('resumes_count'),
+                'analyzedApplicants'  => $myJobs->sum('analyzed_resumes_count'),
             ];
 
             return Inertia::render('Dashboard/Index', [

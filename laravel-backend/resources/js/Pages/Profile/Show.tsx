@@ -41,12 +41,12 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
 
     return (
         <AppLayout>
-            <Head title="Profilim" />
+            <Head title="My Profile" />
 
             <div className="max-w-2xl space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Profil Ayarları</h1>
-                    <p className="text-muted-foreground mt-1">Kişisel bilgilerinizi güncelleyin</p>
+                    <h1 className="text-2xl font-bold text-foreground">Profile Settings</h1>
+                    <p className="text-muted-foreground mt-1">Update your personal information</p>
                 </div>
 
                 {/* Profile Summary Card */}
@@ -64,17 +64,17 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                                 <div className="flex items-center gap-2 mt-2">
                                     <Badge variant={isEmployer ? 'info' : 'success'}>
                                         <Briefcase className="h-3 w-3 mr-1" />
-                                        {isEmployer ? 'İşveren' : 'İş Arayan'}
+                                        {isEmployer ? 'Employer' : 'Job Seeker'}
                                     </Badge>
                                     {!isEmployer && user.is_open_to_work && (
                                         <Badge variant="success">
-                                            <CheckCircle2 className="h-3 w-3 mr-1" /> İş Arıyor
+                                            <CheckCircle2 className="h-3 w-3 mr-1" /> Open to Work
                                         </Badge>
                                     )}
                                     {user.created_at && (
                                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                                             <Calendar className="h-3 w-3" />
-                                            {formatDate(user.created_at)} tarihinden beri üye
+                                            Member since {formatDate(user.created_at)}
                                         </span>
                                     )}
                                 </div>
@@ -87,34 +87,34 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <UserIcon className="h-5 w-5" /> Bilgileri Düzenle
+                            <UserIcon className="h-5 w-5" /> Edit Information
                         </CardTitle>
-                        <CardDescription>Ad, unvan, biyografi ve iletişim bilgilerinizi güncelleyin</CardDescription>
+                        <CardDescription>Update your name, title, bio and contact details</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-5">
                             <FormField
-                                label="Kullanıcı Adı *"
+                                label="Username *"
                                 value={data.username}
                                 onChange={(e) => setData('username', e.target.value)}
                                 error={errors.username}
                             />
 
                             <FormField
-                                label="Unvan / Pozisyon"
-                                placeholder={isEmployer ? 'örn: İK Uzmanı' : 'örn: Frontend Developer'}
+                                label="Title / Position"
+                                placeholder={isEmployer ? 'e.g. HR Manager' : 'e.g. Frontend Developer'}
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 error={errors.title}
                             />
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="bio">Biyografi</Label>
+                                <Label htmlFor="bio">Bio</Label>
                                 <Textarea
                                     id="bio"
                                     placeholder={isEmployer
-                                        ? 'Şirketiniz hakkında kısa bir açıklama yazın…'
-                                        : 'Kendinizi tanıtın, deneyimlerinizi ve hedeflerinizi paylaşın…'}
+                                        ? 'Write a short description about your company…'
+                                        : 'Introduce yourself, share your experience and goals…'}
                                     rows={4}
                                     value={data.bio}
                                     onChange={(e) => setData('bio', e.target.value)}
@@ -126,16 +126,16 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    label="Şehir / Konum"
-                                    placeholder="örn: İstanbul"
+                                    label="City / Location"
+                                    placeholder="e.g. Istanbul"
                                     value={data.location}
                                     onChange={(e) => setData('location', e.target.value)}
                                     error={errors.location}
                                 />
                                 <FormField
-                                    label="Telefon"
+                                    label="Phone"
                                     type="tel"
-                                    placeholder="+90 555 000 00 00"
+                                    placeholder="+1 555 000 0000"
                                     value={data.phone}
                                     onChange={(e) => setData('phone', e.target.value)}
                                     error={errors.phone}
@@ -145,7 +145,7 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                             <FormField
                                 label="LinkedIn URL"
                                 type="url"
-                                placeholder="https://linkedin.com/in/kullaniciadi"
+                                placeholder="https://linkedin.com/in/your-username"
                                 value={data.linkedin_url}
                                 onChange={(e) => setData('linkedin_url', e.target.value)}
                                 error={errors.linkedin_url}
@@ -156,9 +156,9 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                                     <Separator />
                                     <div className="flex items-center justify-between rounded-lg border p-4">
                                         <div>
-                                            <p className="font-medium text-sm">İş Arıyorum</p>
+                                            <p className="font-medium text-sm">Open to Work</p>
                                             <p className="text-xs text-muted-foreground mt-0.5">
-                                                İşverenler profilinizi görüntüleyebilir
+                                                Employers will be able to view your profile
                                             </p>
                                         </div>
                                         <label className="relative inline-flex cursor-pointer items-center">
@@ -168,7 +168,7 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                                                 checked={data.is_open_to_work}
                                                 onChange={(e) => setData('is_open_to_work', e.target.checked)}
                                             />
-                                            <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
+                                            <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
                                         </label>
                                     </div>
                                 </>
@@ -176,7 +176,7 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
 
                             <Button type="submit" disabled={processing} className="w-full">
                                 <Save className="h-4 w-4" />
-                                {processing ? 'Kaydediliyor…' : 'Değişiklikleri Kaydet'}
+                                {processing ? 'Saving…' : 'Save Changes'}
                             </Button>
                         </form>
                     </CardContent>
@@ -186,16 +186,16 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
-                            <Shield className="h-4 w-4" /> Hesap Güvenliği
+                            <Shield className="h-4 w-4" /> Account Security
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium">E-posta Adresi</p>
+                                <p className="text-sm font-medium">Email Address</p>
                                 <p className="text-sm text-muted-foreground">{user.email}</p>
                             </div>
-                            <Badge variant="success"><CheckCircle2 className="h-3 w-3 mr-1" /> Doğrulandı</Badge>
+                            <Badge variant="success"><CheckCircle2 className="h-3 w-3 mr-1" /> Verified</Badge>
                         </div>
                     </CardContent>
                 </Card>

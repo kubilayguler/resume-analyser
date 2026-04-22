@@ -12,12 +12,13 @@ interface RegisterProps {
 }
 
 export default function Register({ errors = {} }: RegisterProps) {
+    const initialRole = (new URLSearchParams(window.location.search).get('role') ?? 'JOB_SEEKER') as 'JOB_SEEKER' | 'EMPLOYER';
     const { data, setData, post, processing } = useForm({
         username: '',
         email: '',
         password: '',
         password_confirmation: '',
-        role: 'JOB_SEEKER' as 'JOB_SEEKER' | 'EMPLOYER',
+        role: initialRole,
     });
 
     const submit = (e: React.FormEvent) => {
@@ -27,13 +28,13 @@ export default function Register({ errors = {} }: RegisterProps) {
 
     return (
         <GuestLayout>
-            <Head title="Kayıt Ol" />
+            <Head title="Register" />
 
             <div className="w-full max-w-md mt-6">
-                <Card className="shadow-lg border-0 ring-1 ring-gray-200">
+                <Card className="shadow-lg border-0 ring-1 ring-border">
                     <CardHeader className="text-center pb-4">
-                        <CardTitle className="text-2xl font-bold">Hesap Oluşturun</CardTitle>
-                        <CardDescription>TalentBridge'e katılmak için kayıt olun</CardDescription>
+                        <CardTitle className="text-2xl font-bold">Create an Account</CardTitle>
+                        <CardDescription>Join KUBICV today</CardDescription>
                     </CardHeader>
 
                     <CardContent>
@@ -48,8 +49,8 @@ export default function Register({ errors = {} }: RegisterProps) {
                         <div className="mb-6 grid grid-cols-2 gap-3">
                             {(
                                 [
-                                    { value: 'JOB_SEEKER', label: 'İş Arayan', desc: 'CV yükle, iş bul', Icon: User },
-                                    { value: 'EMPLOYER', label: 'İşveren', desc: 'İlan yayınla, aday bul', Icon: Briefcase },
+                                    { value: 'JOB_SEEKER', label: 'Job Seeker', desc: 'Upload CV, find jobs', Icon: User },
+                                    { value: 'EMPLOYER', label: 'Employer', desc: 'Post jobs, find candidates', Icon: Briefcase },
                                 ] as const
                             ).map(({ value, label, desc, Icon }) => (
                                 <button
@@ -57,8 +58,8 @@ export default function Register({ errors = {} }: RegisterProps) {
                                     type="button"
                                     onClick={() => setData('role', value)}
                                     className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 text-center transition-all ${data.role === value
-                                            ? 'border-blue-500 bg-blue-50 text-blue-700'
-                                            : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+                                        : 'border-border hover:border-border/80 text-muted-foreground'
                                         }`}
                                 >
                                     <Icon className="h-6 w-6" />
@@ -70,10 +71,10 @@ export default function Register({ errors = {} }: RegisterProps) {
 
                         <form onSubmit={submit} className="space-y-4">
                             <FormField
-                                label="Kullanıcı Adı"
+                                label="Username"
                                 id="username"
                                 type="text"
-                                placeholder="adınızı girin"
+                                placeholder="Enter your name"
                                 value={data.username}
                                 onChange={(e) => setData('username', e.target.value)}
                                 error={errors.username}
@@ -81,10 +82,10 @@ export default function Register({ errors = {} }: RegisterProps) {
                             />
 
                             <FormField
-                                label="E-posta"
+                                label="Email"
                                 id="email"
                                 type="email"
-                                placeholder="ornek@mail.com"
+                                placeholder="example@mail.com"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 error={errors.email}
@@ -92,10 +93,10 @@ export default function Register({ errors = {} }: RegisterProps) {
                             />
 
                             <FormField
-                                label="Şifre"
+                                label="Password"
                                 id="password"
                                 type="password"
-                                placeholder="En az 8 karakter"
+                                placeholder="At least 8 characters"
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 error={errors.password}
@@ -103,10 +104,10 @@ export default function Register({ errors = {} }: RegisterProps) {
                             />
 
                             <FormField
-                                label="Şifre Tekrarı"
+                                label="Confirm Password"
                                 id="password_confirmation"
                                 type="password"
-                                placeholder="Şifrenizi tekrar girin"
+                                placeholder="Repeat your password"
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 error={errors.password_confirmation}
@@ -115,15 +116,15 @@ export default function Register({ errors = {} }: RegisterProps) {
 
                             <Button type="submit" className="w-full" disabled={processing}>
                                 <UserPlus className="h-4 w-4" />
-                                {processing ? 'Kayıt yapılıyor…' : 'Hesap Oluştur'}
+                                {processing ? 'Creating account…' : 'Create Account'}
                             </Button>
                         </form>
                     </CardContent>
 
-                    <CardFooter className="justify-center text-sm text-gray-600">
-                        Zaten hesabınız var mı?&nbsp;
+                    <CardFooter className="justify-center text-sm text-muted-foreground">
+                        Already have an account?&nbsp;
                         <Link href="/login" className="font-medium text-blue-600 hover:underline">
-                            Giriş yapın
+                            Sign in
                         </Link>
                     </CardFooter>
                 </Card>

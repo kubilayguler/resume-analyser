@@ -32,6 +32,6 @@ class ProfileWebController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', 'Profiliniz güncellendi!');
+        return back()->with('success', 'Your profile has been updated!');
     }
 }

@@ -11,6 +11,7 @@ email-validator
 # Legacy dependencies preserved for logic
 PyMuPDF
 python-docx
+openai
 google-genai
 scikit-learn==1.3.2
 numpy

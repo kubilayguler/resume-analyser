@@ -40,7 +40,6 @@ class ResumeWebController extends Controller
     {
         $request->validate([
             'resume'     => 'required|file|mimes:pdf,doc,docx|max:10240',
-            'job_id'     => 'nullable|integer|exists:job_listings,id',
             'is_general' => 'boolean',
         ]);
 
@@ -51,7 +50,7 @@ class ResumeWebController extends Controller
         $path = $file->store("resumes/{$user->id}", 'private');
 
         $resume = $user->resumes()->create([
-            'job_id'            => $request->job_id,
+            'job_id'            => null,
             'original_filename' => $file->getClientOriginalName(),
             'file_path'         => $path,
             'mime_type'         => $file->getMimeType(),
@@ -61,7 +60,7 @@ class ResumeWebController extends Controller
             'is_analyzed'       => false,
         ]);
 
-        return redirect('/resumes')->with('success', 'CV başarıyla yüklendi!');
+        return redirect('/resumes')->with('success', 'CV uploaded successfully!');
     }
 
     /**
@@ -96,7 +95,7 @@ class ResumeWebController extends Controller
         Storage::disk('private')->delete($resume->file_path);
         $resume->delete();
 
-        return redirect('/resumes')->with('success', 'CV silindi.');
+        return redirect('/resumes')->with('success', 'CV deleted.');
     }
 
     /**
@@ -118,31 +117,148 @@ class ResumeWebController extends Controller
     }
 
     /**
+     * PATCH /resumes/{resume}/status — Update applicant status (employer only).
+     */
+    public function updateStatus(Request $request, Resume $resume): \Illuminate\Http\RedirectResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        abort_unless($user->isEmployer(), 403);
+        abort_unless($resume->job && $resume->job->user_id === $user->id, 403);
+
+        $request->validate([
+            'status' => 'required|in:applied,reviewing,shortlisted,rejected',
+        ]);
+
+        $resume->update(['applicant_status' => $request->status]);
+
+        return back();
+    }
+
+    /**
      * POST /resumes/{resume}/analyze — Trigger AI analysis.
      */
     public function analyze(Request $request, Resume $resume): RedirectResponse
     {
         abort_unless($resume->user_id === $request->user()->id, 403);
 
+        // Increase PHP execution time limit for long-running AI requests
+        set_time_limit(180);
+
         $filePath = $resume->file_path;
 
         try {
             $result = $this->ai->analyzeResume($filePath, $resume->original_filename);
 
-            if (isset($result['error']) && $result['error']) {
-                return back()->with('error', 'AI analizi başarısız: ' . $result['error']);
+            if (!empty($result['error'])) {
+                return back()->with('error', 'AI analysis failed: ' . $result['error']);
+            }
+            
+            if (isset($result['analysis']['error'])) {
+                return back()->with('error', 'AI analysis failed: ' . $result['analysis']['error']);
+            }
+
+            $analysisData = $result['analysis'] ?? [];
+            if (isset($result['match'])) {
+                $analysisData['match'] = $result['match'];
             }
 
             $resume->update([
                 'category'      => $result['category'] ?? $resume->category,
                 'summary'       => $result['summary'] ?? null,
-                'analysis_data' => $result,
+                'analysis_data' => $analysisData,
                 'is_analyzed'   => true,
+                'embedding'     => isset($result['embedding']) ? json_encode($result['embedding']) : null,
             ]);
 
-            return redirect("/resumes/{$resume->id}")->with('success', 'CV analizi tamamlandı!');
+            // Handle skills
+            $skillNames = $analysisData['skills'] ?? [];
+            if (!empty($skillNames) && is_array($skillNames)) {
+                $skillIds = [];
+                foreach ($skillNames as $name) {
+                    $name = trim($name);
+                    if ($name) {
+                        $skill = \App\Models\Skill::firstOrCreate(['name' => $name]);
+                        $skillIds[] = $skill->id;
+                    }
+                }
+                if (!empty($skillIds)) {
+                    $resume->skills()->sync($skillIds);
+                    // Also auto-add these skills to the user's profile
+                    $user = $request->user();
+                    $user->skills()->syncWithoutDetaching($skillIds);
+                }
+            }
+
+            // Auto-fill empty user profile fields from CV contact_info
+            $user    = $request->user();
+            $contact = $analysisData['contact_info'] ?? [];
+            $fill    = array_filter([
+                'location' => empty($user->location) ? ($contact['location'] ?? null) : null,
+                'phone'    => empty($user->phone)    ? ($contact['phone'] ?? null)    : null,
+            ]);
+            if (!empty($fill)) {
+                $user->fill($fill)->save();
+            }
+
+            $successMsg = 'CV analysis complete!' . (!empty($fill) ? ' Profile updated with contact info.' : '');
+
+            return redirect("/resumes/{$resume->id}")->with('success', $successMsg);
         } catch (\Throwable $e) {
-            return back()->with('error', 'AI servisi şu an erişilemiyor. Lütfen tekrar deneyin.');
+            return back()->with('error', 'AI service is currently unavailable. Please try again.');
         }
     }
+
+    /**
+     * POST /resumes/{resume}/auto-fill
+     * Asynchronously auto-fill user profile fields based on the analyzed CV data.
+     */
+    public function autoFillProfile(Request $request, Resume $resume)
+    {
+        abort_unless($resume->user_id === $request->user()->id, 403);
+        abort_unless($resume->is_analyzed && $resume->analysis_data, 400, "CV needs to be analyzed first.");
+
+        $user = $request->user();
+        $analysisData = $resume->analysis_data;
+        $contact = $analysisData['contact_info'] ?? [];
+        
+        $fill = array_filter([
+            'location' => empty($user->location) ? ($contact['location'] ?? null) : null,
+            'phone'    => empty($user->phone)    ? ($contact['phone'] ?? null)    : null,
+            'title'    => empty($user->title)    ? ($analysisData['category'] ?? null) : null,
+            'bio'      => empty($user->bio)      ? ($resume->summary ?? null) : null,
+        ]);
+        
+        if (!empty($fill)) {
+            $user->fill($fill)->save();
+        }
+        
+        // Also ensure skills are mapped
+        $skillsData = $analysisData['skills'] ?? [];
+        if (!empty($skillsData) && is_array($skillsData)) {
+            $skillIds = [];
+            foreach ($skillsData as $skillName) {
+                $skillName = trim($skillName);
+                if ($skillName) {
+                    $skill = \App\Models\Skill::firstOrCreate(['name' => $skillName]);
+                    $skillIds[] = $skill->id;
+                }
+            }
+            if (!empty($skillIds)) {
+                $user->skills()->syncWithoutDetaching($skillIds);
+            }
+            $user->load('skills');
+        }
+
+        // Set this resume as the profile CV
+        $user->resumes()->update(['is_profile' => false]);
+        $resume->update(['is_profile' => true]);
+
+        return response()->json([
+            'message' => 'Profile updated successfully from CV.',
+            'updated_fields' => array_keys($fill),
+            'user' => current($user->toArray())
+        ]);
+    }
 }
+

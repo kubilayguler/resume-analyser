@@ -7,9 +7,9 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from pydantic import BaseModel
 
 from src.core.ml_models import classification_model
-from src.config.gemini import analyze_resume_with_gemini
+from src.config.llm import analyze_resume_with_llm
 from src.service.file_utils import extract_text_from_file
-from src.utils.similarity import compute_detailed_match
+from src.utils.similarity import compute_detailed_match, preprocess_cv_text, get_embedding
 
 router = APIRouter(prefix="/analyze", tags=["Analysis"])
 
@@ -25,6 +25,7 @@ class AnalyzeResponse(BaseModel):
     summary: Optional[str] = None
     match: Optional[Any] = None
     saved_path: Optional[str] = None
+    embedding: Optional[list[float]] = None
 
 
 @router.post("", response_model=AnalyzeResponse)
@@ -65,21 +66,40 @@ async def analyze_resume(
     if not resume_text or not resume_text.strip():
         raise HTTPException(status_code=400, detail="Could not extract text from the resume file.")
 
-    # Category prediction (CPU-bound → thread pool)
-    category = None
-    if classification_model.is_loaded:
-        category = await asyncio.to_thread(classification_model.predict, resume_text)
-        if category:
-            category = str(category)
-
-    # Gemini analysis (network I/O → thread pool, gemini.py is sync)
-    analysis_result = await asyncio.to_thread(analyze_resume_with_gemini, resume_text)
+    # LLM analysis (network I/O -> thread pool)
+    analysis_result = await asyncio.to_thread(analyze_resume_with_llm, resume_text)
 
     summary = None
     match_result = None
 
+    # Build an English-normalized text for ML classification from Gemini output.
+    # This ensures the TF-IDF model (trained on English) gets meaningful features
+    # even when the original CV is in another language.
+    ml_text = resume_text  # default: raw text
     if "error" not in analysis_result:
         summary = analysis_result.get("summary")
+        en_parts = (
+            analysis_result.get("skills", [])
+            + analysis_result.get("keywords", [])
+            + [e.get("position", "") for e in analysis_result.get("experience", [])]
+            + [e.get("description", "") for e in analysis_result.get("experience", [])]
+        )
+        normalized = " ".join(p for p in en_parts if p)
+        if normalized.strip():
+            ml_text = normalized
+
+    # Category prediction (CPU-bound → thread pool)
+    category = None
+    if classification_model.is_loaded:
+        category = await asyncio.to_thread(classification_model.predict, ml_text)
+        if category:
+            category = str(category)
+
+    embedding = None
+    if "error" not in analysis_result:
+        # Generate embedding for vector search
+        cv_text = preprocess_cv_text(analysis_result)
+        embedding = await asyncio.to_thread(get_embedding, cv_text)
 
         # Match score (optional, CPU+network bound → thread pool)
         if job_description and job_description.strip():
@@ -100,4 +120,5 @@ async def analyze_resume(
         summary=summary,
         match=match_result,
         saved_path=file_path,
+        embedding=embedding,
     )

@@ -23,6 +23,28 @@ def get_model():
     return _model
 
 
+def get_embedding(text: str) -> List[float]:
+    """
+    Get the embedding vector for a given text
+
+    Args:
+        text: Input text
+
+    Returns:
+        List of floats representing the embedding vector
+    """
+    if not text:
+        return []
+
+    try:
+        model = get_model()
+        embedding = model.encode(text)
+        return [float(x) for x in embedding.tolist()]
+    except Exception as e:
+        logging.error(f"Error computing embedding: {e}")
+        return []
+
+
 def compute_cosine_similarity(text1: str, text2: str) -> float:
     """
     Compute cosine similarity between two texts using SBERT embeddings

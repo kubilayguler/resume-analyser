@@ -11,8 +11,9 @@ import { formatDate, formatFileSize } from '@/lib/utils';
 import type { PageProps, Resume, Job } from '@/types';
 import {
     FileText, Upload, Trash2, Download, Cpu, CheckCircle2,
-    AlertCircle, Clock, Eye, Briefcase, X,
+    AlertCircle, Clock, Eye, Briefcase, X, UserPlus,
 } from 'lucide-react';
+import axios from 'axios';
 
 interface ResumesIndexProps extends PageProps {
     resumes: Resume[];
@@ -25,14 +26,13 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
     const [dragOver, setDragOver] = useState(false);
     const [previewFile, setPreviewFile] = useState<File | null>(null);
     const [analyzingId, setAnalyzingId] = useState<number | null>(null);
+    const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
     const { data, setData, post, processing, reset } = useForm<{
         resume: File | null;
-        job_id: string;
         is_general: boolean;
     }>({
         resume: null,
-        job_id: '',
         is_general: true,
     });
 
@@ -50,18 +50,22 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setUploadProgress(0);
         post('/resumes', {
             forceFormData: true,
+            onProgress: (p) => setUploadProgress(p?.percentage ?? 0),
             onSuccess: () => {
                 reset();
                 setPreviewFile(null);
+                setUploadProgress(null);
                 if (fileInputRef.current) fileInputRef.current.value = '';
             },
+            onError: () => setUploadProgress(null),
         });
     };
 
     const handleDelete = (resumeId: number) => {
-        if (confirm('Bu CV\'yi silmek istediğinizden emin misiniz?')) {
+        if (confirm('Are you sure you want to delete this CV?')) {
             router.delete(`/resumes/${resumeId}`);
         }
     };
@@ -75,14 +79,23 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
         );
     };
 
+    const handleAutoFill = async (resumeId: number) => {
+        try {
+            const res = await axios.post(`/resumes/${resumeId}/auto-fill`);
+            alert(res.data.message);
+        } catch (error: any) {
+            alert(error.response?.data?.message || 'Failed to auto-fill profile.');
+        }
+    };
+
     return (
         <AppLayout>
-            <Head title="CV'lerim" />
+            <Head title="My CVs" />
 
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">CV'lerim</h1>
-                    <p className="text-muted-foreground mt-1">CV'lerinizi yükleyin, yönetin ve AI analizi yapın</p>
+                    <h1 className="text-2xl font-bold text-foreground">My CVs</h1>
+                    <p className="text-muted-foreground mt-1">Upload, manage and AI-analyze your CVs</p>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-5">
@@ -91,19 +104,19 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                         <Card>
                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2 text-base">
-                                    <Upload className="h-4 w-4" /> CV Yükle
+                                    <Upload className="h-4 w-4" /> Upload CV
                                 </CardTitle>
-                                <CardDescription>PDF veya Word belgesi (max 10 MB)</CardDescription>
+                                <CardDescription>PDF or Word document (max 10 MB)</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <form onSubmit={handleSubmit} className="space-y-4">
                                     {/* Drop Zone */}
                                     <div
                                         className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors cursor-pointer ${dragOver
-                                                ? 'border-blue-400 bg-blue-50'
-                                                : previewFile
-                                                    ? 'border-green-400 bg-green-50'
-                                                    : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
+                                            ? 'border-blue-400 bg-blue-50 dark:bg-blue-950'
+                                            : previewFile
+                                                ? 'border-green-400 bg-green-50 dark:bg-green-950'
+                                                : 'border-border hover:border-border/80 hover:bg-muted/50'
                                             }`}
                                         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                                         onDragLeave={() => setDragOver(false)}
@@ -124,7 +137,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                 <p className="text-xs text-green-600">{formatFileSize(previewFile.size)}</p>
                                                 <button
                                                     type="button"
-                                                    className="absolute top-2 right-2 rounded-full bg-gray-100 p-1 hover:bg-gray-200"
+                                                    className="absolute top-2 right-2 rounded-full bg-muted p-1 hover:bg-muted/80"
                                                     onClick={(e) => { e.stopPropagation(); handleFileChange(null); }}
                                                 >
                                                     <X className="h-3 w-3" />
@@ -133,7 +146,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                         ) : (
                                             <>
                                                 <Upload className="h-8 w-8 text-gray-400 mb-2" />
-                                                <p className="text-sm font-medium text-gray-700">Dosyayı sürükleyin veya tıklayın</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Drag and drop or click to upload</p>
                                                 <p className="text-xs text-muted-foreground mt-1">PDF, DOC, DOCX</p>
                                             </>
                                         )}
@@ -146,34 +159,21 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                         </Alert>
                                     )}
 
-                                    {/* Job (optional) */}
-                                    <div className="space-y-1.5">
-                                        <label className="text-sm font-medium">İş İlanına Bağla (İsteğe bağlı)</label>
-                                        <select
-                                            value={data.job_id}
-                                            onChange={(e) => {
-                                                setData('job_id', e.target.value);
-                                                setData('is_general', e.target.value === '');
-                                            }}
-                                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                                        >
-                                            <option value="">Genel CV (ilanla ilişkilendirme)</option>
-                                            {jobs.map((job) => (
-                                                <option key={job.id} value={job.id}>
-                                                    {job.title} — {job.company}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
                                     <Button
                                         type="submit"
                                         className="w-full"
                                         disabled={!previewFile || processing}
                                     >
                                         <Upload className="h-4 w-4" />
-                                        {processing ? 'Yükleniyor…' : 'CV\'yi Yükle'}
+                                        {processing ? 'Uploading…' : 'Upload CV'}
                                     </Button>
+
+                                    {uploadProgress !== null && (
+                                        <div className="space-y-1">
+                                            <Progress value={uploadProgress} className="h-1.5" />
+                                            <p className="text-xs text-center text-muted-foreground">{uploadProgress}%</p>
+                                        </div>
+                                    )}
                                 </form>
                             </CardContent>
                         </Card>
@@ -182,14 +182,14 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                     {/* CV List */}
                     <div className="lg:col-span-3 space-y-3">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-semibold text-gray-900">Yüklenen CV'ler ({resumes.length})</h2>
+                            <h2 className="font-semibold text-foreground">Uploaded CVs ({resumes.length})</h2>
                         </div>
 
                         {resumes.length === 0 ? (
                             <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed py-16 text-muted-foreground">
                                 <FileText className="h-12 w-12 mb-3 opacity-20" />
-                                <p className="font-medium">Henüz CV yüklemediniz</p>
-                                <p className="text-sm mt-1">Sol taraftan ilk CV'nizi yükleyin</p>
+                                <p className="font-medium">No CVs uploaded yet</p>
+                                <p className="text-sm mt-1">Upload your first CV using the panel on the left</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
@@ -211,7 +211,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                                 {formatFileSize(resume.file_size)}
                                                             </span>
                                                             {resume.is_general && (
-                                                                <Badge variant="secondary" className="text-xs">Genel CV</Badge>
+                                                                <Badge variant="secondary" className="text-xs">General</Badge>
                                                             )}
                                                             {resume.job && (
                                                                 <Badge variant="info" className="text-xs">
@@ -226,7 +226,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                             <div className="mt-2 flex items-center gap-2">
                                                                 <Badge variant="success" className="text-xs">
                                                                     <CheckCircle2 className="h-2.5 w-2.5 mr-1" />
-                                                                    Analiz Edildi
+                                                                    Analyzed
                                                                 </Badge>
                                                                 <Badge variant="info" className="text-xs">{resume.category}</Badge>
                                                             </div>
@@ -235,7 +235,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                             <div className="mt-2">
                                                                 <Badge variant="warning" className="text-xs">
                                                                     <Clock className="h-2.5 w-2.5 mr-1" />
-                                                                    Analiz bekliyor
+                                                                    Pending analysis
                                                                 </Badge>
                                                             </div>
                                                         )}
@@ -245,24 +245,33 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                 {/* Actions */}
                                                 <div className="flex items-center gap-1 flex-shrink-0">
                                                     {resume.is_analyzed && (
-                                                        <Button variant="ghost" size="icon" asChild title="Analiz Sonuçları">
-                                                            <Link href={`/resumes/${resume.id}`}>
-                                                                <Eye className="h-4 w-4" />
-                                                            </Link>
-                                                        </Button>
+                                                        <>
+                                                            <Button
+                                                                variant="ghost" size="icon"
+                                                                onClick={() => handleAutoFill(resume.id)}
+                                                                title="Fill Profile with AI"
+                                                            >
+                                                                <UserPlus className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button variant="ghost" size="icon" asChild title="Analysis Results">
+                                                                <Link href={`/resumes/${resume.id}`}>
+                                                                    <Eye className="h-4 w-4" />
+                                                                </Link>
+                                                            </Button>
+                                                        </>
                                                     )}
                                                     {!resume.is_analyzed && (
                                                         <Button
                                                             variant="ghost" size="sm"
                                                             onClick={() => handleAnalyze(resume.id)}
                                                             disabled={analyzingId === resume.id}
-                                                            title="AI ile Analiz Et"
+                                                            title="Analyze with AI"
                                                         >
                                                             <Cpu className="h-4 w-4" />
-                                                            {analyzingId === resume.id ? 'Analiz ediliyor…' : 'Analiz Et'}
+                                                            {analyzingId === resume.id ? 'Analyzing…' : 'Analyze'}
                                                         </Button>
                                                     )}
-                                                    <Button variant="ghost" size="icon" asChild title="İndir">
+                                                    <Button variant="ghost" size="icon" asChild title="Download">
                                                         <a href={`/resumes/${resume.id}/download`} target="_blank" rel="noopener noreferrer">
                                                             <Download className="h-4 w-4" />
                                                         </a>
@@ -271,7 +280,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                         variant="ghost" size="icon"
                                                         className="text-red-500 hover:text-red-600 hover:bg-red-50"
                                                         onClick={() => handleDelete(resume.id)}
-                                                        title="Sil"
+                                                        title="Delete"
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>
@@ -282,7 +291,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                             {analyzingId === resume.id && (
                                                 <div className="mt-3">
                                                     <Progress value={75} className="h-1.5" />
-                                                    <p className="text-xs text-muted-foreground mt-1">AI analizi yapılıyor…</p>
+                                                    <p className="text-xs text-muted-foreground mt-1">AI analysis in progress…</p>
                                                 </div>
                                             )}
                                         </CardContent>
