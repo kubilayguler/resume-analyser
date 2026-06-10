@@ -1,0 +1,6 @@
+FROM node:20
+
+WORKDIR /app
+
+# Package.json üzerinden Vite'i host ile başlatır
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

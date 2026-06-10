@@ -22,9 +22,9 @@ class StoreResumeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.required' => 'CV dosyası zorunludur.',
-            'file.mimes'    => 'Yalnızca PDF ve DOCX dosyaları kabul edilmektedir.',
-            'file.max'      => 'Dosya boyutu en fazla 10 MB olabilir.',
+            'file.required' => 'CV file is required.',
+            'file.mimes'    => 'Only PDF and DOCX files are accepted.',
+            'file.max'      => 'File size can be a maximum of 10 MB.',
         ];
     }
 }

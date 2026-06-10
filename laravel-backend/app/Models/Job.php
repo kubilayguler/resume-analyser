@@ -54,6 +54,16 @@ class Job extends Model
         return $this->hasMany(Resume::class, 'job_id');
     }
 
+    public function videoInterviews(): HasMany
+    {
+        return $this->hasMany(VideoInterview::class, 'job_id');
+    }
+
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class, 'job_id');
+    }
+
     // Scopes
     public function scopeActive($query)
     {

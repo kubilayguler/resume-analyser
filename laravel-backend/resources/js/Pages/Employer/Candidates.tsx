@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/page/EmptyState';
+import { FilterBar } from '@/components/page/FilterBar';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { StatusBadge } from '@/components/page/StatusBadge';
 import type { PageProps, Paginated } from '@/types';
 import { Users, Search, MapPin, Briefcase, ExternalLink, Filter, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -48,22 +52,19 @@ export default function EmployerCandidates({ candidates, filters }: CandidatesPr
         <AppLayout>
             <Head title="Candidate Discovery" />
 
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                        <Users className="h-6 w-6" /> Candidate Discovery
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        {candidates.total} candidate(s) open to work
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Candidate Discovery"
+                    description={`${candidates.total} candidate(s) open to work`}
+                    icon={<Users className="h-6 w-6" />}
+                />
 
                 {/* Filters */}
-                <div className="flex flex-wrap gap-3 items-end">
-                    <div className="relative flex-1 min-w-[200px]">
+                <FilterBar>
+                    <div className="relative min-w-55 flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                            placeholder="Search by name, title or location…"
+                            placeholder="Search by name, title, or location"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && applyFilters()}
@@ -84,13 +85,14 @@ export default function EmployerCandidates({ candidates, filters }: CandidatesPr
                     {hasFilters && (
                         <Button variant="outline" onClick={clearFilters}><X className="h-4 w-4 mr-1" /> Clear</Button>
                     )}
-                </div>
+                </FilterBar>
 
                 {candidates.data.length === 0 ? (
-                    <div className="flex flex-col items-center py-20 text-muted-foreground">
-                        <Users className="h-12 w-12 mb-4 opacity-20" />
-                        <p className="text-lg font-medium">No candidates found</p>
-                    </div>
+                    <EmptyState
+                        icon={<Users className="h-6 w-6 opacity-60" />}
+                        title="No candidates found"
+                        description="Try broadening your filters to discover more profiles."
+                    />
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {candidates.data.map((candidate) => (
@@ -105,7 +107,7 @@ export default function EmployerCandidates({ candidates, filters }: CandidatesPr
                                                 </p>
                                             )}
                                         </div>
-                                        <Badge variant="success" className="text-xs flex-shrink-0">Open to work</Badge>
+                                        <StatusBadge status="open-to-work" className="text-xs shrink-0" />
                                     </div>
 
                                     {candidate.location && (
@@ -160,7 +162,7 @@ export default function EmployerCandidates({ candidates, filters }: CandidatesPr
                         </Button>
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

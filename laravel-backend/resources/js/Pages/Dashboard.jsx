@@ -10,11 +10,11 @@ export default function Dashboard({ auth }) {
                         ResumeAnalyser
                     </h1>
                     <p className="text-gray-500">
-                        Laravel {'{'}12{'}'} + Inertia.js + React — çalışıyor ✅
+                        Laravel {'{'}12{'}'} + Inertia.js + React - running ✅
                     </p>
                     {auth?.user && (
                         <p className="mt-4 text-sm text-gray-700">
-                            Hoşgeldin, <strong>{auth.user.username}</strong> ({auth.user.role})
+                            Welcome, <strong>{auth.user.username}</strong> ({auth.user.role})
                         </p>
                     )}
                 </div>

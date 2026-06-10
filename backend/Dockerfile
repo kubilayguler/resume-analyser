@@ -24,10 +24,10 @@ COPY . .
 RUN mkdir -p uploads
 
 # Expose the port the app runs on
-EXPOSE 5000
+EXPOSE 9000
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1
 
 # Run the application with uvicorn
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "5000"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "9000", "--reload"]

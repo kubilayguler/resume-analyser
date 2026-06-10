@@ -4,6 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/page/EmptyState';
+import { FilterBar } from '@/components/page/FilterBar';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { StatusBadge } from '@/components/page/StatusBadge';
 import {
     Select,
     SelectContent,
@@ -12,7 +17,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { FormEvent, useState, useEffect, useRef, useCallback } from 'react';
-import { FileText, Search, UserCircle, Briefcase, Mail, Phone, Calendar, Download, Eye, ChevronRight, ChevronDown } from 'lucide-react';
+import { FileText, Search, UserCircle, Briefcase, Mail, Eye, ChevronRight, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Job Listing Type
@@ -86,10 +91,9 @@ interface ApplicantsProps {
 
 interface JobAccordionItemProps {
     job: JobListing;
-    searchStr: string;
 }
 
-const JobAccordionItem = ({ job, searchStr }: JobAccordionItemProps) => {
+const JobAccordionItem = ({ job }: JobAccordionItemProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [applicants, setApplicants] = useState<Resume[]>(job.resumes.slice(0, 3));
     const [page, setPage] = useState(1);
@@ -153,9 +157,7 @@ const JobAccordionItem = ({ job, searchStr }: JobAccordionItemProps) => {
                         <div className="flex flex-wrap gap-2 text-sm text-muted-foreground mt-2">
                             <span className="flex items-center gap-1"><Briefcase className="w-4 h-4" /> {job.department || 'No department'}</span>
                             <span className="flex items-center gap-1"><UserCircle className="w-4 h-4" /> {job.resumes_count} Application(s)</span>
-                            <span className={`px-2 py-0.5 rounded-full text-xs ${job.is_active ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-                                {job.is_active ? 'Active' : 'Inactive'}
-                            </span>
+                            <StatusBadge status={job.is_active ? 'active' : 'inactive'} />
                         </div>
                     </div>
                 </div>
@@ -164,12 +166,12 @@ const JobAccordionItem = ({ job, searchStr }: JobAccordionItemProps) => {
                     <div className="mt-4 md:mt-0 flex -space-x-2 overflow-hidden items-center justify-end">
                         <span className="text-xs text-muted-foreground mr-3 font-medium">Recent applicants</span>
                         {job.resumes.slice(0, 3).map((resume, idx) => (
-                            <div key={resume.id} className="inline-block h-8 w-8 rounded-full ring-2 ring-background bg-secondary flex items-center justify-center relative shadow-sm" style={{ zIndex: 10 - idx }}>
+                            <div key={resume.id} className="relative flex h-8 w-8 items-center justify-center rounded-full bg-secondary shadow-sm ring-2 ring-background" style={{ zIndex: 10 - idx }}>
                                 <span className="text-[10px] font-bold text-secondary-foreground">{resume.user?.username?.substring(0, 2).toUpperCase() || 'A'}</span>
                             </div>
                         ))}
                         {job.resumes_count > 3 && (
-                            <div className="inline-block h-8 w-8 rounded-full ring-2 ring-background bg-muted flex items-center justify-center relative shadow-sm z-0">
+                            <div className="relative z-0 flex h-8 w-8 items-center justify-center rounded-full bg-muted shadow-sm ring-2 ring-background">
                                 <span className="text-[10px] font-bold text-muted-foreground">+{job.resumes_count - 3}</span>
                             </div>
                         )}
@@ -212,11 +214,17 @@ const JobAccordionItem = ({ job, searchStr }: JobAccordionItemProps) => {
                                         </div>
 
                                         <div className="flex flex-col items-end gap-3 w-full md:w-auto shrink-0 mt-2 md:mt-0">
-                                            <Badge className="capitalize">
-                                                {resume.applicant_status === 'pending' ? 'Pending' :
-                                                    resume.applicant_status === 'reviewed' ? 'Reviewed' :
-                                                        resume.applicant_status === 'accepted' ? 'Accepted' : 'Rejected'}
-                                            </Badge>
+                                            <StatusBadge
+                                                status={
+                                                    resume.applicant_status === 'reviewed'
+                                                        ? 'reviewed'
+                                                        : resume.applicant_status === 'accepted'
+                                                            ? 'shortlisted'
+                                                            : resume.applicant_status === 'rejected'
+                                                                ? 'rejected'
+                                                                : 'pending'
+                                                }
+                                            />
 
                                             <div className="flex items-center gap-2">
                                                 <Link href={`/resumes/${resume.id}`}>
@@ -356,79 +364,73 @@ export default function Applicants({ jobs, filters, allJobs }: ApplicantsProps) 
 
 
     return (
-        <AppLayout title="Applicants">
+        <AppLayout>
             <Head title="Applicants" />
 
-            <div className="max-w-7xl mx-auto space-y-8">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight mb-2">Applicants</h1>
-                    <p className="text-muted-foreground text-lg">
-                        Manage and list all applications for your job postings.
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Applicants"
+                    description="Review and manage applications across all your job postings."
+                />
 
-                <Card className="border-border/50 shadow-sm bg-card/60 backdrop-blur-sm">
-                    <CardContent className="p-6">
-                        <form onSubmit={applyFilters} className="flex flex-col md:flex-row gap-4">
-                            <div className="relative flex-1">
-                                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    type="text"
-                                    placeholder="Search applicant name, email, or listing..."
-                                    className="pl-10 h-10 w-full"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-                            </div>
+                <FilterBar>
+                    <form onSubmit={applyFilters} className="flex w-full flex-col gap-4 md:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="text"
+                                placeholder="Search applicant name, email, or listing"
+                                className="h-10 w-full pl-10"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </div>
 
-                            <div className="w-full md:w-64">
-                                <Select value={jobId} onValueChange={setJobId}>
-                                    <SelectTrigger className="h-10">
-                                        <SelectValue placeholder="All Postings" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">All Postings ({allJobs.length})</SelectItem>
-                                        {allJobs.map(job => (
-                                            <SelectItem key={job.id} value={job.id.toString()}>
-                                                {job.title}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                        <div className="w-full md:w-64">
+                            <Select value={jobId} onValueChange={setJobId}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder="All Postings" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Postings ({allJobs.length})</SelectItem>
+                                    {allJobs.map(job => (
+                                        <SelectItem key={job.id} value={job.id.toString()}>
+                                            {job.title}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                            <div className="w-full md:w-auto">
-                                <Button
-                                    type="button"
-                                    variant={hideEmpty ? "default" : "outline"}
-                                    className="h-10 w-full"
-                                    onClick={() => setHideEmpty(!hideEmpty)}
-                                >
-                                    <Eye className={`w-4 h-4 mr-2 ${hideEmpty && 'opacity-70'}`} />
-                                    {hideEmpty ? 'Show All' : 'Hide Empty Postings'}
-                                </Button>
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                        <div className="w-full md:w-auto">
+                            <Button
+                                type="button"
+                                variant={hideEmpty ? 'default' : 'outline'}
+                                className="h-10 w-full"
+                                onClick={() => setHideEmpty(!hideEmpty)}
+                            >
+                                <Eye className={`mr-2 h-4 w-4 ${hideEmpty ? 'opacity-70' : ''}`} />
+                                {hideEmpty ? 'Show All' : 'Hide Empty Postings'}
+                            </Button>
+                        </div>
+                    </form>
+                </FilterBar>
 
                 <div className="space-y-4">
                     {jobList.length === 0 ? (
-                        <Card className="p-12 text-center flex flex-col items-center justify-center border-dashed">
-                            <div className="bg-muted p-4 rounded-full mb-4">
-                                <Search className="w-8 h-8 text-muted-foreground/50" />
-                            </div>
-                            <h3 className="text-xl font-bold mb-2">No Application / Posting Found</h3>
-                            <p className="text-muted-foreground max-w-md mx-auto mb-6">
-                                No results found matching your criteria. You can try different filters.
-                            </p>
-                            <Button variant="outline" onClick={() => { setSearch(''); setJobId('all'); setHideEmpty(false); }}>
-                                Clear Filters
-                            </Button>
-                        </Card>
+                        <EmptyState
+                            icon={<Search className="h-6 w-6 text-muted-foreground/60" />}
+                            title="No applications found"
+                            description="No results matched your current filters."
+                            action={
+                                <Button variant="outline" onClick={() => { setSearch(''); setJobId('all'); setHideEmpty(false); }}>
+                                    Clear Filters
+                                </Button>
+                            }
+                        />
                     ) : (
                         jobList.map((job) => (
-                            <JobAccordionItem key={job.id} job={job} searchStr={search} />
+                            <JobAccordionItem key={job.id} job={job} />
                         ))
                     )}
 
@@ -439,7 +441,7 @@ export default function Applicants({ jobs, filters, allJobs }: ApplicantsProps) 
                         </div>
                     )}
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

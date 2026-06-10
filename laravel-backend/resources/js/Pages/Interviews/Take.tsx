@@ -217,6 +217,15 @@ export default function InterviewTake({ interview, questions, answeredQuestionId
         };
     }, []);
 
+    // Cleanup when interview is done
+    useEffect(() => {
+        if (allDone) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            streamRef.current?.getTracks().forEach(t => t.stop());
+            streamRef.current = null;
+        }
+    }, [allDone]);
+
     const isRecording = recordingState === 'recording';
     const isUrgent = isRecording && timeLeft <= 10;
 

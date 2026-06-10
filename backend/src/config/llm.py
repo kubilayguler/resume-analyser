@@ -6,7 +6,7 @@ from openai import OpenAI
 
 # Load the .env file from the backend root directory
 env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), '.env')
-load_dotenv(dotenv_path=env_path)
+load_dotenv(dotenv_path=env_path, override=True)
 
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
@@ -19,6 +19,7 @@ if OPENROUTER_API_KEY:
         client = OpenAI(
             base_url="https://openrouter.ai/api/v1",
             api_key=OPENROUTER_API_KEY,
+            timeout=120.0,
         )
     except Exception as e:
         print(f"WARNING: Failed to configure OpenRouter API: {e}")
@@ -37,18 +38,16 @@ def analyze_resume_with_llm(resume_text: str) -> dict:
         return {'error': 'OpenRouter client not initialized. Please check your API key.'}
 
     free_models = [
-#        "meta-llama/llama-3.3-70b-instruct:free",
-#        "qwen/qwen-2.5-72b-instruct:free",
-        "google/gemma-2-9b-it:free"
+        "google/gemma-2-9b-it:free",
+        "mistralai/mistral-7b-instruct:free",
+        "huggingface/llama-3.1-8b-instruct:free",
+        "openrouter/auto"
     ]
 
     last_error = None
     response_text = None
 
-    for attempt in range(2): # Try up to 2 times for parse errors
-        try:
-            print("Attempting with OpenRouter auto-routing among free models...")
-            prompt = f"""
+    prompt = f"""
         You are an expert HR analyst. Analyze the resume below and extract structured information.
         IMPORTANT: Always respond in English. If the resume is in another language, translate all extracted content to English.
 
@@ -87,65 +86,61 @@ def analyze_resume_with_llm(resume_text: str) -> dict:
         Resume:
         {resume_text}
         """
-            
-            completion = client.chat.completions.create(
-                model="openrouter/auto",
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                response_format={"type": "json_object"},
-                max_tokens=3000,
-                temperature=0.3,
-                extra_body={
-                    "models": free_models,
-                    "route": "fallback"
-                }
-            )
-            
-            response_text = completion.choices[0].message.content
-            
-            # Remove Markdown code blocks if they exist
-            if "```" in response_text:
-                pattern = re.compile(r'```(?:json)?\s*(.*?)\s*```', re.DOTALL | re.IGNORECASE)
-                match = pattern.search(response_text)
-                if match:
-                    response_text = match.group(1)
-            
-            # Try to find JSON in the response
-            start_idx = response_text.find('{')
-            end_idx = response_text.rfind('}') + 1
-            
-            if start_idx != -1 and end_idx > start_idx:
-                json_str = response_text[start_idx:end_idx]
-                
-                # Fix common JSON formatting errors exactly as asked
-                json_str = json_str.replace('\r\n', '\n')
-                # Fix empty "years_of_experience": ,
-                json_str = re.sub(r'"years_of_experience"\s*:\s*,', '"years_of_experience": 0,', json_str)
-                # Fix empty "years_of_experience": }
-                json_str = re.sub(r'"years_of_experience"\s*:\s*}', '"years_of_experience": 0}', json_str)
-                # Fix empty "years_of_experience": ""
-                json_str = re.sub(r'"years_of_experience"\s*:\s*""', '"years_of_experience": 0', json_str)
-                # Fix empty "years_of_experience": null
-                json_str = re.sub(r'"years_of_experience"\s*:\s*null', '"years_of_experience": 0', json_str)
 
-                result = json.loads(json_str)
-                return result
-            else:
-                print(f"No JSON object found. Raw response:\n{response_text}")
-                continue # try again
+    for model in free_models:
+        for attempt in range(2): # Try up to 2 times for parse errors
+            try:
+                print(f"Attempting with OpenRouter model: {model}...")
                 
-        except json.JSONDecodeError as e:
-            last_error = str(e)
-            print(f"JSONDecodeError on attempt {attempt}. Raw response:\n{response_text}")
-            continue # try again
-        except Exception as e:
-            last_error = str(e)
-            print(f"Exception on attempt {attempt}: {e}")   
-            continue # try again
+                completion = client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": prompt
+                        }
+                    ],
+                    max_tokens=3000,
+                    temperature=0.3
+                )
+                
+                response_text = completion.choices[0].message.content
+                
+                # Remove Markdown code blocks if they exist
+                if "```" in response_text:
+                    pattern = re.compile(r'```(?:json)?\s*(.*?)\s*```', re.DOTALL | re.IGNORECASE)
+                    match = pattern.search(response_text)
+                    if match:
+                        response_text = match.group(1)
+                
+                # Try to find JSON in the response
+                start_idx = response_text.find('{')
+                end_idx = response_text.rfind('}') + 1
+                
+                if start_idx != -1 and end_idx > start_idx:
+                    json_str = response_text[start_idx:end_idx]
+                    
+                    # Fix common JSON formatting errors exactly as asked
+                    json_str = json_str.replace('\r\n', '\n')
+                    json_str = re.sub(r'"years_of_experience"\s*:\s*,', '"years_of_experience": 0,', json_str)
+                    json_str = re.sub(r'"years_of_experience"\s*:\s*}', '"years_of_experience": 0}', json_str)
+                    json_str = re.sub(r'"years_of_experience"\s*:\s*""', '"years_of_experience": 0', json_str)
+                    json_str = re.sub(r'"years_of_experience"\s*:\s*null', '"years_of_experience": 0', json_str)
+
+                    result = json.loads(json_str)
+                    return result
+                else:
+                    print(f"No JSON object found. Raw response:\n{response_text}")
+                    continue # try again
+                    
+            except json.JSONDecodeError as e:
+                last_error = str(e)
+                print(f"JSONDecodeError on attempt {attempt}. Raw response:\n{response_text}")
+                continue # try again
+            except Exception as e:
+                last_error = str(e)
+                print(f"Exception on attempt {attempt} with model {model}: {e}")   
+                break # break attempt loop, try next model
             
     # If all models failed, provide fallback skills and summary if possible
     skills = []

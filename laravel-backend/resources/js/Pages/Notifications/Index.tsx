@@ -1,6 +1,8 @@
-import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { PageShell } from '@/components/page/PageShell';
+import { PageHeader } from '@/components/page/PageHeader';
+import { EmptyState } from '@/components/page/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,11 +25,12 @@ export default function NotificationsIndex({ notifications }: NotificationsIndex
     return (
         <AppLayout>
             <Head title="Notifications" />
-            <div className="max-w-2xl mx-auto space-y-4">
+            <PageShell className="max-w-2xl mx-auto">
                 <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                        <Bell className="h-6 w-6" /> Notifications
-                    </h1>
+                    <PageHeader
+                        title="Notifications"
+                        icon={<Bell className="h-6 w-6" />}
+                    />
                     {notifications.some(n => !n.read_at) && (
                         <Button variant="outline" size="sm" onClick={() => router.post('/notifications/read-all')}>
                             <CheckCheck className="h-4 w-4 mr-1" /> Mark all read
@@ -36,10 +39,10 @@ export default function NotificationsIndex({ notifications }: NotificationsIndex
                 </div>
 
                 {notifications.length === 0 ? (
-                    <div className="flex flex-col items-center py-20 text-muted-foreground">
-                        <Bell className="h-12 w-12 mb-4 opacity-20" />
-                        <p className="font-medium">No notifications</p>
-                    </div>
+                    <EmptyState
+                        icon={<Bell className="h-12 w-12" />}
+                        title="No notifications"
+                    />
                 ) : (
                     <div className="space-y-2">
                         {notifications.map((n) => (
@@ -57,14 +60,14 @@ export default function NotificationsIndex({ notifications }: NotificationsIndex
                                             </p>
                                             <p className="text-xs text-muted-foreground mt-0.5">{formatDate(n.created_at)}</p>
                                         </div>
-                                        {!n.read_at && <Badge variant="info" className="text-xs flex-shrink-0">New</Badge>}
+                                        {!n.read_at && <Badge variant="info" className="text-xs shrink-0">New</Badge>}
                                     </CardContent>
                                 </Card>
                             </Link>
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

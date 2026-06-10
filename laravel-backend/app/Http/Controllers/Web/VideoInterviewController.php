@@ -212,7 +212,7 @@ class VideoInterviewController extends Controller
             ]
         );
 
-        return back()->with('success', 'Oturum yanıtınız başarıyla kaydedildi!');
+        return back()->with('success', 'Your session response has been saved successfully!');
     }
 
     /**

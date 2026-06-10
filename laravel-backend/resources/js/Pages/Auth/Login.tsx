@@ -20,6 +20,7 @@ export default function Login({ errors = {} }: LoginProps) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (processing) return;
         post('/login');
     };
 

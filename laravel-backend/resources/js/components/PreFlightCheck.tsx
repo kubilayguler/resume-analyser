@@ -65,7 +65,7 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
 
                     if (sum > 1000) { // detect sound
                         setMicStatus("success");
-                        toast.success("Kamera ve mikrofon başarıyla test edildi.");
+                        toast.success("Camera and microphone tested successfully.");
                         return;
                     }
                     if (count++ < 200) { // Check for about 3-4 seconds
@@ -73,18 +73,18 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                     } else {
                         // Fallback if room is too quiet
                         setMicStatus("success");
-                        toast.success("Kamera/Mikrofon test edildi (Ses algılanamadı ancak bağlantı başarılı).");
+                        toast.success("Camera and microphone tested (no sound detected, but connection is healthy).");
                     }
                 };
                 checkAudioLevel();
             } catch (e) {
                 setMicStatus("success");
-                toast.success("Kamera test edildi, donanım izinleri alındı.");
+                toast.success("Camera permissions granted and device access verified.");
             }
         } catch (e) {
             setCamStatus("error");
             setMicStatus("error");
-            toast.error("Donanım erişimi reddedildi: Lütfen tarayıcı izinlerini kontrol edin.");
+            toast.error("Device access denied: please check your browser permissions.");
         }
     };
 
@@ -110,12 +110,12 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
 
             setTimeout(() => {
                 setSpeakerStatus("success");
-                toast.info("Test sesi oynatıldı.");
+                toast.info("Speaker test tone played.");
             }, 1000);
 
         } catch (error) {
             setSpeakerStatus("error");
-            toast.error("Hoparlör test sesi çalamadı.");
+            toast.error("Speaker test tone could not be played.");
         }
     };
 
@@ -124,9 +124,9 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
     return (
         <Card className="max-w-2xl mx-auto mt-10">
             <CardHeader>
-                <CardTitle className="text-2xl">Mülakat Öncesi Sistem Kontrolü</CardTitle>
+                <CardTitle className="text-2xl">Pre-Interview System Check</CardTitle>
                 <CardDescription>
-                    Mülakata başlamadan önce cihazınızın kamerası, mikrofonu ve hoparlörünün sorunsuz çalıştığını doğrulamanız gerekmektedir.
+                    Before starting the interview, verify that your camera, microphone, and speakers are working properly.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -146,7 +146,7 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                                 <Video className="h-10 w-10 opacity-50" />
                             )}
                             <span className="text-sm font-medium">
-                                {camStatus === "testing" ? "Kamera Başlatılıyor..." : "Kamera ve Mikrofonu Test Edin"}
+                                {camStatus === "testing" ? "Starting camera..." : "Test camera and microphone"}
                             </span>
                         </div>
                     )}
@@ -160,8 +160,8 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                                     <Mic className="h-5 w-5 text-primary" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-bold">Kamera & Mikrofon</span>
-                                    <span className="text-xs text-muted-foreground">Erişim izinleri ve ses.</span>
+                                    <span className="text-sm font-bold">Camera & Microphone</span>
+                                    <span className="text-xs text-muted-foreground">Permissions and audio capture.</span>
                                 </div>
                             </div>
                             {camStatus === "success" ? (
@@ -177,7 +177,7 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                             onClick={testCameraAndMic}
                             disabled={camStatus === "testing"}
                         >
-                            {camStatus === "testing" ? "Test Ediliyor..." : camStatus === "success" ? "Yeniden Test Et" : "Testi Başlat"}
+                            {camStatus === "testing" ? "Testing..." : camStatus === "success" ? "Run Again" : "Start Test"}
                         </Button>
                     </div>
 
@@ -188,8 +188,8 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                                     <Volume2 className="h-5 w-5 text-primary" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-sm font-bold">Hoparlör (Ses Çıkışı)</span>
-                                    <span className="text-xs text-muted-foreground">Örnek test sesi dinletisi.</span>
+                                    <span className="text-sm font-bold">Speaker (Audio Output)</span>
+                                    <span className="text-xs text-muted-foreground">Play a short test tone.</span>
                                 </div>
                             </div>
                             {speakerStatus === "success" ? (
@@ -204,7 +204,7 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                             onClick={testSpeaker}
                             disabled={speakerStatus === "testing"}
                         >
-                            {speakerStatus === "testing" ? "Çalınıyor..." : speakerStatus === "success" ? "Tekrar Dinle" : "Sesi Test Et"}
+                            {speakerStatus === "testing" ? "Playing..." : speakerStatus === "success" ? "Play Again" : "Test Speaker"}
                         </Button>
                     </div>
                 </div>
@@ -215,7 +215,7 @@ export default function PreFlightCheck({ onComplete }: PreFlightCheckProps) {
                     disabled={!allPassed}
                     onClick={onComplete}
                 >
-                    {allPassed ? "Sistemi Doğruladım, Mülakata Başla" : "Devam Etmek İçin Testleri Tamamlayın"}
+                    {allPassed ? "Everything Looks Good, Start Interview" : "Complete All Tests to Continue"}
                 </Button>
             </CardFooter>
         </Card>

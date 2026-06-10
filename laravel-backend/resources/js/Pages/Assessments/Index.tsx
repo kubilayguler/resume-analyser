@@ -3,6 +3,10 @@ import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { formatDate } from '@/lib/utils';
 import { ClipboardList, PlusCircle, Trash2, Eye, Briefcase, Users } from 'lucide-react';
 
 interface Assessment {
@@ -31,32 +35,32 @@ export default function AssessmentIndex({ assessments }: Props) {
         <AppLayout>
             <Head title="Assessments" />
 
-            <div className="max-w-5xl mx-auto space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Skill Assessments</h1>
-                        <p className="text-muted-foreground text-sm">Create timed tests for applicants</p>
-                    </div>
-                    <Button asChild>
-                        <Link href="/assessments/create">
-                            <PlusCircle className="h-4 w-4 mr-1.5" /> New Assessment
-                        </Link>
-                    </Button>
-                </div>
+            <PageShell width="default">
+                <PageHeader
+                    title="Skill Assessments"
+                    description="Create timed tests for applicants"
+                    actions={
+                        <Button asChild>
+                            <Link href="/assessments/create">
+                                <PlusCircle className="h-4 w-4 mr-1.5" /> New Assessment
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {assessments.length === 0 ? (
-                    <Card>
-                        <CardContent className="py-16 flex flex-col items-center gap-3 text-center">
-                            <ClipboardList className="h-12 w-12 text-muted-foreground/30" />
-                            <p className="text-lg font-medium">No assessments yet</p>
-                            <p className="text-muted-foreground text-sm">Create your first skill test to send to candidates</p>
-                            <Button asChild className="mt-2">
+                    <EmptyState
+                        icon={<ClipboardList className="h-6 w-6 opacity-60" />}
+                        title="No assessments yet"
+                        description="Create your first skill test to send to candidates."
+                        action={
+                            <Button asChild>
                                 <Link href="/assessments/create">
                                     <PlusCircle className="h-4 w-4 mr-1.5" /> Create Assessment
                                 </Link>
                             </Button>
-                        </CardContent>
-                    </Card>
+                        }
+                    />
                 ) : (
                     <div className="grid gap-4">
                         {assessments.map((a) => (
@@ -69,7 +73,7 @@ export default function AssessmentIndex({ assessments }: Props) {
                                                 <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{a.description}</p>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-2 flex-shrink-0">
+                                        <div className="flex items-center gap-2 shrink-0">
                                             <Button variant="outline" size="sm" asChild>
                                                 <Link href={`/assessments/${a.id}`}>
                                                     <Eye className="h-3.5 w-3.5 mr-1" /> View
@@ -101,7 +105,7 @@ export default function AssessmentIndex({ assessments }: Props) {
                                             {a.submissions_count} submission{a.submissions_count !== 1 ? 's' : ''}
                                         </span>
                                         <Badge variant="secondary" className="ml-auto text-xs">
-                                            {new Date(a.created_at).toLocaleDateString()}
+                                            {formatDate(a.created_at)}
                                         </Badge>
                                     </div>
                                 </CardContent>
@@ -109,7 +113,7 @@ export default function AssessmentIndex({ assessments }: Props) {
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

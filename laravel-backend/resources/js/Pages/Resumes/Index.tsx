@@ -1,34 +1,36 @@
 import React, { useRef, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { PageShell } from '@/components/page/PageShell';
+import { PageHeader } from '@/components/page/PageHeader';
+import { EmptyState } from '@/components/page/EmptyState';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
 import { formatDate, formatFileSize } from '@/lib/utils';
-import type { PageProps, Resume, Job } from '@/types';
+import type { PageProps, Resume } from '@/types';
 import {
     FileText, Upload, Trash2, Download, Cpu, CheckCircle2,
-    AlertCircle, Clock, Eye, Briefcase, X, UserPlus,
+    AlertCircle, Clock, Eye, X, UserPlus,
+    Briefcase,
 } from 'lucide-react';
 import axios from 'axios';
 
 interface ResumesIndexProps extends PageProps {
     resumes: Resume[];
-    jobs: Job[];
     errors?: Record<string, string>;
 }
 
-export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: ResumesIndexProps) {
+export default function ResumesIndex({ resumes, errors = {} }: ResumesIndexProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [dragOver, setDragOver] = useState(false);
     const [previewFile, setPreviewFile] = useState<File | null>(null);
     const [analyzingId, setAnalyzingId] = useState<number | null>(null);
     const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
-    const { data, setData, post, processing, reset } = useForm<{
+    const { setData, post, processing, reset } = useForm<{
         resume: File | null;
         is_general: boolean;
     }>({
@@ -92,11 +94,12 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
         <AppLayout>
             <Head title="My CVs" />
 
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground">My CVs</h1>
-                    <p className="text-muted-foreground mt-1">Upload, manage and AI-analyze your CVs</p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="My CVs"
+                    description="Upload, manage and AI-analyze your CVs"
+                    icon={<FileText className="h-6 w-6" />}
+                />
 
                 <div className="grid gap-6 lg:grid-cols-5">
                     {/* Upload Panel */}
@@ -186,11 +189,11 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                         </div>
 
                         {resumes.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed py-16 text-muted-foreground">
-                                <FileText className="h-12 w-12 mb-3 opacity-20" />
-                                <p className="font-medium">No CVs uploaded yet</p>
-                                <p className="text-sm mt-1">Upload your first CV using the panel on the left</p>
-                            </div>
+                            <EmptyState
+                                icon={<FileText className="h-12 w-12" />}
+                                title="No CVs uploaded yet"
+                                description="Upload your first CV using the panel on the left"
+                            />
                         ) : (
                             <div className="space-y-3">
                                 {resumes.map((resume) => (
@@ -198,7 +201,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                         <CardContent className="p-4">
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                                                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                                                         <FileText className="h-5 w-5" />
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -214,8 +217,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                                 <Badge variant="secondary" className="text-xs">General</Badge>
                                                             )}
                                                             {resume.job && (
-                                                                <Badge variant="info" className="text-xs">
-                                                                    <Briefcase className="h-2.5 w-2.5 mr-1" />
+                                                                <Badge variant="secondary" className="text-xs">
                                                                     {resume.job.title}
                                                                 </Badge>
                                                             )}
@@ -243,7 +245,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                                                 </div>
 
                                                 {/* Actions */}
-                                                <div className="flex items-center gap-1 flex-shrink-0">
+                                                <div className="flex items-center gap-1 shrink-0">
                                                     {resume.is_analyzed && (
                                                         <>
                                                             <Button
@@ -301,7 +303,7 @@ export default function ResumesIndex({ auth, resumes, jobs, errors = {} }: Resum
                         )}
                     </div>
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

@@ -31,7 +31,6 @@ export default function Navbar() {
         ? [
             { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
             { href: '/jobs', label: 'My Listings', icon: Briefcase },
-            { href: '/jobs/create', label: 'Post a Job', icon: PlusCircle },
             { href: '/employer/applicants', label: 'Applications', icon: Users },
             { href: '/employer/candidates', label: 'Candidates', icon: User },
             { href: '/assessments', label: 'Tests', icon: ClipboardList },

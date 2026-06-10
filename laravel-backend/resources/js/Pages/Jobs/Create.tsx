@@ -3,6 +3,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -51,16 +53,16 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
         <AppLayout>
             <Head title="Post a New Job" />
 
-            <div className="max-w-2xl space-y-6">
-                <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" asChild>
-                        <Link href="/jobs"><ArrowLeft className="h-4 w-4" /></Link>
-                    </Button>
-                    <div>
-                        <h1 className="text-2xl font-bold text-foreground">New Job Listing</h1>
-                        <p className="text-muted-foreground text-sm">Create a detailed job listing</p>
-                    </div>
-                </div>
+            <PageShell width="narrow">
+                <PageHeader
+                    title="New Job Listing"
+                    description="Create a detailed job listing"
+                    actions={
+                        <Button variant="ghost" size="sm" asChild>
+                            <Link href="/jobs"><ArrowLeft className="h-4 w-4" /> Back</Link>
+                        </Button>
+                    }
+                />
 
                 <Card>
                     <CardHeader>
@@ -180,7 +182,7 @@ export default function JobCreate({ errors = {} }: JobCreateProps) {
                         </form>
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

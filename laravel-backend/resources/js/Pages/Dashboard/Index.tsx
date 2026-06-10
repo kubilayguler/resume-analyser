@@ -3,7 +3,10 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { StatusBadge } from '@/components/page/StatusBadge';
 import { formatDate } from '@/lib/utils';
 import type { PageProps, Job, Resume } from '@/types';
 import {
@@ -87,13 +90,17 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
                 </CardHeader>
                 <CardContent>
                     {recentJobs.length === 0 ? (
-                        <div className="text-center py-10 text-muted-foreground">
-                            <Briefcase className="mx-auto h-10 w-10 mb-3 opacity-30" />
-                            <p>You haven't posted any listings yet.</p>
-                            <Button asChild className="mt-4" size="sm">
-                                <Link href="/jobs/create">Post Your First Listing</Link>
-                            </Button>
-                        </div>
+                        <EmptyState
+                            icon={<Briefcase className="h-6 w-6 opacity-60" />}
+                            title="No listings yet"
+                            description="Create your first job listing to start receiving applications."
+                            action={
+                                <Button asChild size="sm">
+                                    <Link href="/jobs/create">Post Your First Listing</Link>
+                                </Button>
+                            }
+                            className="border-none px-0 py-10"
+                        />
                     ) : (
                         <div className="space-y-3">
                             {recentJobs.map((job) => (
@@ -105,9 +112,7 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <p className="font-medium truncate">{job.title}</p>
-                                            <Badge variant={job.is_active ? 'success' : 'outline'}>
-                                                {job.is_active ? 'Active' : 'Inactive'}
-                                            </Badge>
+                                            <StatusBadge status={job.is_active ? 'active' : 'inactive'} />
                                         </div>
                                         <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                                             <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>
@@ -117,7 +122,7 @@ function EmployerDashboard({ stats, recentJobs }: Pick<DashboardProps, 'stats' |
                                             )}
                                         </div>
                                     </div>
-                                    <ArrowRight className="h-4 w-4 text-muted-foreground ml-3 flex-shrink-0" />
+                                    <ArrowRight className="ml-3 h-4 w-4 shrink-0 text-muted-foreground" />
                                 </Link>
                             ))}
                         </div>
@@ -162,13 +167,17 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                     </CardHeader>
                     <CardContent>
                         {recentResumes.length === 0 ? (
-                            <div className="text-center py-8 text-muted-foreground">
-                                <FileText className="mx-auto h-8 w-8 mb-2 opacity-30" />
-                                <p className="text-sm">You haven't uploaded any CVs yet.</p>
-                                <Button asChild className="mt-3" size="sm">
-                                    <Link href="/resumes">Upload CV</Link>
-                                </Button>
-                            </div>
+                            <EmptyState
+                                icon={<FileText className="h-5 w-5 opacity-60" />}
+                                title="No CVs uploaded"
+                                description="Upload your first CV to start matching with listings."
+                                action={
+                                    <Button asChild className="mt-2" size="sm">
+                                        <Link href="/resumes">Upload CV</Link>
+                                    </Button>
+                                }
+                                className="border-none px-0 py-8"
+                            />
                         ) : (
                             <div className="space-y-2">
                                 {recentResumes.map((resume) => (
@@ -181,9 +190,10 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                                             <p className="text-sm font-medium truncate">{resume.original_filename}</p>
                                             <p className="text-xs text-muted-foreground mt-0.5">{formatDate(resume.created_at)}</p>
                                         </div>
-                                        <Badge variant={resume.is_analyzed ? 'success' : 'warning'} className="ml-2 flex-shrink-0">
-                                            {resume.is_analyzed ? 'Analyzed' : 'Pending'}
-                                        </Badge>
+                                        <StatusBadge
+                                            status={resume.is_analyzed ? 'analyzed' : 'pending'}
+                                            className="ml-2 shrink-0"
+                                        />
                                     </Link>
                                 ))}
                             </div>
@@ -204,7 +214,12 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                     </CardHeader>
                     <CardContent>
                         {recentJobs.length === 0 ? (
-                            <p className="text-sm text-muted-foreground text-center py-8">No listings available yet.</p>
+                            <EmptyState
+                                icon={<Briefcase className="h-5 w-5 opacity-60" />}
+                                title="No listings available"
+                                description="Check back later for new opportunities."
+                                className="border-none px-0 py-8"
+                            />
                         ) : (
                             <div className="space-y-2">
                                 {recentJobs.map((job) => (
@@ -220,7 +235,7 @@ function SeekerDashboard({ stats, recentJobs, recentResumes }: Pick<DashboardPro
                                                 <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{job.location}</span>
                                             </div>
                                         </div>
-                                        <ArrowRight className="h-4 w-4 text-muted-foreground ml-2 flex-shrink-0" />
+                                        <ArrowRight className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
                                     </Link>
                                 ))}
                             </div>
@@ -240,25 +255,22 @@ export default function Dashboard({ auth, stats, recentJobs, recentResumes }: Da
         <AppLayout>
             <Head title="Dashboard" />
 
-            <div className="space-y-6">
-                {/* Welcome */}
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground">
-                        Hello, {user.username} 👋
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        {isEmployer
-                            ? 'Manage your listings and applications here.'
-                            : 'Manage your CVs and find your dream job.'}
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title={`Hello, ${user.username}`}
+                    description={
+                        isEmployer
+                            ? 'Track your hiring pipeline and keep your listings under control.'
+                            : 'Manage your CVs and discover your next opportunity.'
+                    }
+                />
 
                 {isEmployer ? (
                     <EmployerDashboard stats={stats} recentJobs={recentJobs} />
                 ) : (
                     <SeekerDashboard stats={stats} recentJobs={recentJobs} recentResumes={recentResumes} />
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

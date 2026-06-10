@@ -3,6 +3,8 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -46,35 +48,35 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
 
     return (
         <AppLayout>
-            <Head title={`Düzenle: ${job.title}`} />
+            <Head title={`Edit: ${job.title}`} />
 
-            <div className="max-w-2xl space-y-6">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/jobs/${job.id}`}><ArrowLeft className="h-4 w-4" /></Link>
-                        </Button>
-                        <div>
-                            <h1 className="text-2xl font-bold text-foreground">İlanı Düzenle</h1>
-                            <p className="text-muted-foreground text-sm">{job.title}</p>
-                        </div>
-                    </div>
-                    <Button variant="destructive" size="sm" onClick={handleDelete}>
-                        <Trash2 className="h-4 w-4" /> İlanı Sil
-                    </Button>
-                </div>
+            <PageShell width="narrow">
+                <PageHeader
+                    title="Edit Job Listing"
+                    description={job.title}
+                    actions={
+                        <>
+                            <Button variant="ghost" size="sm" asChild>
+                                <Link href={`/jobs/${job.id}`}><ArrowLeft className="h-4 w-4" /> Back</Link>
+                            </Button>
+                            <Button variant="destructive" size="sm" onClick={handleDelete}>
+                                <Trash2 className="h-4 w-4" /> Delete Listing
+                            </Button>
+                        </>
+                    }
+                />
 
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
-                            <Briefcase className="h-5 w-5" /> İlan Detayları
+                            <Briefcase className="h-5 w-5" /> Listing Details
                         </CardTitle>
-                        <CardDescription>Bilgileri güncelleyin ve kaydedin</CardDescription>
+                        <CardDescription>Update the listing fields and save your changes</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-5">
                             <FormField
-                                label="İlan Başlığı *"
+                                label="Job Title *"
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 error={errors.title}
@@ -82,13 +84,13 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    label="Şirket Adı *"
+                                    label="Company Name *"
                                     value={data.company}
                                     onChange={(e) => setData('company', e.target.value)}
                                     error={errors.company}
                                 />
                                 <FormField
-                                    label="Konum *"
+                                    label="Location *"
                                     value={data.location}
                                     onChange={(e) => setData('location', e.target.value)}
                                     error={errors.location}
@@ -96,14 +98,14 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="category">Kategori</Label>
+                                <Label htmlFor="category">Category</Label>
                                 <select
                                     id="category"
                                     value={data.category}
                                     onChange={(e) => setData('category', e.target.value)}
                                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                                 >
-                                    <option value="">Kategori seçin</option>
+                                    <option value="">Select a category</option>
                                     {JOB_CATEGORIES.map((c) => (
                                         <option key={c} value={c}>{c}</option>
                                     ))}
@@ -112,14 +114,14 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <FormField
-                                    label="Min. Maaş (TL)"
+                                    label="Min. Salary (TRY)"
                                     type="number"
                                     value={data.salary_min}
                                     onChange={(e) => setData('salary_min', e.target.value)}
                                     error={errors.salary_min}
                                 />
                                 <FormField
-                                    label="Max. Maaş (TL)"
+                                    label="Max. Salary (TRY)"
                                     type="number"
                                     value={data.salary_max}
                                     onChange={(e) => setData('salary_max', e.target.value)}
@@ -128,7 +130,7 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="description">İş Tanımı *</Label>
+                                <Label htmlFor="description">Job Description *</Label>
                                 <Textarea
                                     id="description"
                                     rows={5}
@@ -140,7 +142,7 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="requirements">Gereksinimler</Label>
+                                <Label htmlFor="requirements">Requirements</Label>
                                 <Textarea
                                     id="requirements"
                                     rows={4}
@@ -157,22 +159,22 @@ export default function JobEdit({ job, errors = {} }: JobEditProps) {
                                     onChange={(e) => setData('is_active', e.target.checked)}
                                     className="h-4 w-4 rounded border-border"
                                 />
-                                <label htmlFor="is_active" className="text-sm font-medium">İlan aktif</label>
+                                <label htmlFor="is_active" className="text-sm font-medium">Keep listing active</label>
                             </div>
 
                             <div className="flex gap-3 pt-2">
                                 <Button type="submit" disabled={processing} className="flex-1">
                                     <Save className="h-4 w-4" />
-                                    {processing ? 'Kaydediliyor…' : 'Değişiklikleri Kaydet'}
+                                    {processing ? 'Saving...' : 'Save Changes'}
                                 </Button>
                                 <Button type="button" variant="outline" asChild>
-                                    <Link href={`/jobs/${job.id}`}>İptal</Link>
+                                    <Link href={`/jobs/${job.id}`}>Cancel</Link>
                                 </Button>
                             </div>
                         </form>
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

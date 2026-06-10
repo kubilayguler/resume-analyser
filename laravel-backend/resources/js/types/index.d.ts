@@ -29,6 +29,14 @@ export interface Job {
     employer?: Pick<User, 'id' | 'username' | 'email'>;
     resumes_count?: number;
     has_applied?: boolean;
+    applications_count?: number;
+    ai_match_count?: number;
+    interviews_count?: number;
+    assessments_count?: number;
+    shortlisted_count?: number;
+    rejected_count?: number;
+    updated_at?: string;
+    status?: string; // 'DRAFT' | 'ACTIVE' | 'CLOSED'
 }
 
 export interface Resume {
@@ -44,7 +52,7 @@ export interface Resume {
     analysis_data?: Record<string, unknown>;
     is_analyzed: boolean;
     is_general: boolean;
-    applicant_status?: 'applied' | 'reviewed' | 'shortlisted' | 'rejected' | 'hired';
+    applicant_status?: 'applied' | 'reviewed' | 'shortlisted' | 'rejected' | 'hired' | 'interview' | 'assessment';
     created_at: string;
     user?: Pick<User, 'id' | 'username' | 'email'>;
     job?: Pick<Job, 'id' | 'title' | 'company'>;

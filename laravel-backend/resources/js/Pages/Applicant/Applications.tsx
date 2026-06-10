@@ -1,6 +1,9 @@
-import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { PageShell } from '@/components/page/PageShell';
+import { PageHeader } from '@/components/page/PageHeader';
+import { EmptyState } from '@/components/page/EmptyState';
+import { StatusBadge } from '@/components/page/StatusBadge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -8,15 +11,13 @@ import { formatDate } from '@/lib/utils';
 import type { PageProps, Job, Resume, Assessment, VideoInterview } from '@/types';
 import { Briefcase, Building2, MapPin, Clock, Eye, CheckCircle2, FileText, Video } from 'lucide-react';
 
-const STATUS_COLORS: Record<string, string> = {
-    applied:     'bg-muted text-muted-foreground',
-    reviewing:   'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300',
-    shortlisted: 'bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300',
-    rejected:    'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300',
-};
-
-interface Application extends Resume {
-    job: Job | null;
+interface Application {
+    id: number;
+    created_at: string;
+    original_filename?: string;
+    is_analyzed?: boolean;
+    applicant_status?: string;
+    job: Pick<Job, 'id' | 'title' | 'company' | 'location'> | null;
 }
 
 interface AssessmentAssignment {
@@ -46,12 +47,12 @@ export default function MyApplications({ applications, assessmentAssignments, in
         <AppLayout>
             <Head title="My Applications" />
 
-            <div className="space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                        <Briefcase className="h-6 w-6" /> My Applications & Assessments
-                    </h1>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="My Applications & Assessments"
+                    description="Track your job applications, assessments, and interviews."
+                    icon={<Briefcase className="h-6 w-6" />}
+                />
 
                 <Tabs defaultValue="applications" className="w-full">
                     <TabsList className="mb-4">
@@ -62,14 +63,16 @@ export default function MyApplications({ applications, assessmentAssignments, in
 
                     <TabsContent value="applications">
                         {applications.length === 0 ? (
-                            <div className="flex flex-col items-center py-20 text-muted-foreground border rounded-lg">
-                                <Briefcase className="h-12 w-12 mb-4 opacity-20" />
-                                <p className="text-lg font-medium">No applications yet</p>
-                                <p className="text-sm mt-1">Browse job listings and apply with your CV.</p>
-                                <Button asChild className="mt-4">
-                                    <Link href="/jobs">Browse Jobs</Link>
-                                </Button>
-                            </div>
+                            <EmptyState
+                                icon={<Briefcase className="h-12 w-12" />}
+                                title="No applications yet"
+                                description="Browse job listings and apply with your CV."
+                                action={
+                                    <Button asChild className="mt-4">
+                                        <Link href="/jobs">Browse Jobs</Link>
+                                    </Button>
+                                }
+                            />
                         ) : (
                             <div className="grid gap-4">
                                 {applications.map((app) => (
@@ -86,9 +89,9 @@ export default function MyApplications({ applications, assessmentAssignments, in
                                                             ) : 'Unknown Position'}
                                                         </h3>
                                                         {app.applicant_status && (
-                                                            <span className={`text-xs font-medium rounded-md px-2 py-0.5 ${STATUS_COLORS[app.applicant_status] ?? STATUS_COLORS.applied}`}>
-                                                                {app.applicant_status.charAt(0).toUpperCase() + app.applicant_status.slice(1)}
-                                                            </span>
+                                                            <StatusBadge
+                                                                status={app.applicant_status as any}
+                                                            />
                                                         )}
                                                     </div>
                                                     {app.job && (
@@ -110,7 +113,7 @@ export default function MyApplications({ applications, assessmentAssignments, in
                                                     </p>
                                                 </div>
 
-                                                <div className="flex gap-2 flex-shrink-0">
+                                                <div className="flex gap-2 shrink-0">
                                                     <Button variant="outline" size="sm" asChild>
                                                         <Link href={`/resumes/${app.id}`}>
                                                             <Eye className="h-3.5 w-3.5" /> CV
@@ -132,11 +135,11 @@ export default function MyApplications({ applications, assessmentAssignments, in
 
                     <TabsContent value="assessments">
                         {(!assessmentAssignments || assessmentAssignments.length === 0) ? (
-                            <div className="flex flex-col items-center py-20 text-muted-foreground border rounded-lg">
-                                <FileText className="h-12 w-12 mb-4 opacity-20" />
-                                <p className="text-lg font-medium">No assessments yet</p>
-                                <p className="text-sm mt-1">Pending assessments will appear here.</p>
-                            </div>
+                            <EmptyState
+                                icon={<FileText className="h-12 w-12" />}
+                                title="No assessments yet"
+                                description="Pending assessments will appear here."
+                            />
                         ) : (
                             <div className="grid gap-4">
                                 {assessmentAssignments.map((assignment) => (
@@ -170,11 +173,11 @@ export default function MyApplications({ applications, assessmentAssignments, in
 
                     <TabsContent value="interviews">
                         {(!interviewAssignments || interviewAssignments.length === 0) ? (
-                            <div className="flex flex-col items-center py-20 text-muted-foreground border rounded-lg">
-                                <Video className="h-12 w-12 mb-4 opacity-20" />
-                                <p className="text-lg font-medium">No interviews yet</p>
-                                <p className="text-sm mt-1">Pending video interviews will appear here.</p>
-                            </div>
+                            <EmptyState
+                                icon={<Video className="h-12 w-12" />}
+                                title="No interviews yet"
+                                description="Pending video interviews will appear here."
+                            />
                         ) : (
                             <div className="grid gap-4">
                                 {interviewAssignments.map((assignment) => (
@@ -206,7 +209,7 @@ export default function MyApplications({ applications, assessmentAssignments, in
                         )}
                     </TabsContent>
                 </Tabs>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

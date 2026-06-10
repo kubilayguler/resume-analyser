@@ -36,7 +36,7 @@ class AIService
         }
 
         try {
-            $request = Http::connectTimeout(5)->timeout(120)
+            $request = Http::connectTimeout(10)->timeout(300)
                 ->attach('cv_file', fopen($absolutePath, 'r'), $originalFilename);
 
             if ($jobDescription && trim($jobDescription) !== '') {

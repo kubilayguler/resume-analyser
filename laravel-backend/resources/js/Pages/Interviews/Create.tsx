@@ -3,6 +3,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -77,12 +80,16 @@ export default function InterviewCreate({ jobs }: Props) {
         <AppLayout>
             <Head title="Create Video Interview" />
 
-            <div className="max-w-3xl mx-auto space-y-6">
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href="/interviews"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Interviews</Link>
-                </Button>
-
-                <h1 className="text-2xl font-bold">Create Video Interview</h1>
+            <PageShell width="narrow">
+                <PageHeader
+                    title="Create Video Interview"
+                    description="Configure interview prompts and per-question response limits."
+                    actions={
+                        <Button variant="ghost" size="sm" asChild>
+                            <Link href="/interviews"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Interviews</Link>
+                        </Button>
+                    }
+                />
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic info */}
@@ -140,7 +147,7 @@ export default function InterviewCreate({ jobs }: Props) {
                             <Card key={q.key}>
                                 <CardContent className="py-4 space-y-3">
                                     <div className="flex items-center gap-2">
-                                        <GripVertical className="h-4 w-4 text-muted-foreground/40 flex-shrink-0" />
+                                        <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground/40" />
                                         <span className="text-sm font-medium text-muted-foreground">Q{idx + 1}</span>
                                         <button
                                             type="button"
@@ -181,9 +188,11 @@ export default function InterviewCreate({ jobs }: Props) {
                         ))}
 
                         {questions.length === 0 && (
-                            <div className="text-center py-8 border-2 border-dashed rounded-lg text-muted-foreground text-sm">
-                                No questions yet. Add at least one question.
-                            </div>
+                            <EmptyState
+                                title="No questions yet"
+                                description="Add at least one interview question."
+                                className="py-8 text-sm"
+                            />
                         )}
                     </div>
 
@@ -196,7 +205,7 @@ export default function InterviewCreate({ jobs }: Props) {
                         </Button>
                     </div>
                 </form>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

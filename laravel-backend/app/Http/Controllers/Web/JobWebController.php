@@ -21,8 +21,14 @@ class JobWebController extends Controller
         $isEmployer = $user && $user->isEmployer();
 
         $query = $isEmployer
-            ? $user->jobListings()->withCount('resumes')->latest()
-            : Job::active()->with('employer:id,username,email')->latest();
+            ? $user->jobListings()->withCount([
+                'resumes as applications_count',
+                'resumes as shortlisted_count' => fn ($q) => $q->where('applicant_status', 'shortlisted'),
+                'resumes as rejected_count' => fn ($q) => $q->where('applicant_status', 'rejected'),
+                'videoInterviews as interviews_count',
+                'assessments as assessments_count',
+            ])
+            : Job::active()->with('employer:id,username,email');
 
         if ($request->filled('search')) {
             $q = $request->search;
@@ -37,6 +43,79 @@ class JobWebController extends Controller
             $query->where('category', $request->category);
         }
 
+        if ($request->filled('location')) {
+            $query->where('location', 'ilike', '%' . $request->location . '%');
+        }
+
+        if ($request->boolean('remoteOnly')) {
+            $query->where('location', 'ilike', '%remote%');
+        }
+
+        if ($request->filled('jobType')) {
+            $types = (array) $request->jobType;
+            $query->where(function ($q) use ($types) {
+                foreach ($types as $type) {
+                    $q->orWhere('title', 'ilike', '%' . $type . '%')
+                      ->orWhere('job_description', 'ilike', '%' . $type . '%');
+                }
+            });
+        }
+
+        if ($request->filled('experience') && $request->experience !== 'All Levels') {
+            $exp = $request->experience;
+            // Simple mapping since there's no explicit column, searching description
+            $query->where('job_description', 'ilike', '%' . $exp . '%');
+        }
+        
+        if ($request->filled('date') && $request->date !== 'Any Time') {
+            $date = $request->date;
+            if ($date === 'Past 24 Hours') {
+                $query->where('created_at', '>=', now()->subDay());
+            } elseif ($date === 'Past Week') {
+                $query->where('created_at', '>=', now()->subWeek());
+            } elseif ($date === 'Past Month') {
+                $query->where('created_at', '>=', now()->subMonth());
+            }
+        }
+        
+        if ($request->filled('workPreference')) {
+            $preferences = (array) $request->workPreference;
+            $query->where(function ($q) use ($preferences) {
+                foreach ($preferences as $pref) {
+                    $q->orWhere('location', 'ilike', '%' . str_replace([' (Remote)', 'İş Yerinde'], ['Remote', 'On-site'], $pref) . '%')
+                      ->orWhere('job_description', 'ilike', '%' . $pref . '%');
+                }
+            });
+        }
+        
+        if ($request->filled('sector')) {
+            $query->where('job_description', 'ilike', '%' . $request->sector . '%');
+        }
+        
+        if ($request->filled('department')) {
+            $query->where('job_description', 'ilike', '%' . $request->department . '%'); // Or mapping to a category logic
+        }
+        
+        if ($request->filled('education') && $request->education !== 'All Levels') {
+            $query->where('requirements', 'ilike', '%' . $request->education . '%');
+        }
+        
+        if ($request->filled('language')) {
+            $query->where('job_description', 'ilike', '%' . $request->language . '%')
+                  ->orWhere('requirements', 'ilike', '%' . $request->language . '%');
+        }
+
+        // Sorting
+        $sort = $request->get('sort', 'newest');
+        if ($sort === 'oldest') {
+            $query->oldest();
+        } elseif ($sort === 'salary_high') {
+            $query->orderByDesc('salary_max');
+        } else {
+            // newest
+            $query->latest();
+        }
+
         if (!$isEmployer && $user) {
             $query->withExists(['resumes as has_applied' => function ($q) use ($user) {
                 $q->where('user_id', $user->id);
@@ -44,8 +123,8 @@ class JobWebController extends Controller
         }
 
         return Inertia::render('Jobs/Index', [
-            'jobs'    => $query->paginate(10),
-            'filters' => $request->only('search', 'category'),
+            'jobs'    => $query->paginate(10)->withQueryString(),
+            'filters' => (object) $request->only('search', 'category', 'location', 'jobType', 'experience', 'remoteOnly', 'sort', 'date', 'workPreference', 'sector', 'department', 'education', 'language'),
         ]);
     }
 
@@ -125,11 +204,16 @@ class JobWebController extends Controller
             ? $job->resumes()->where('user_id', $user->id)->exists()
             : false;
 
+        $availableInterviews = $isOwner ? $user->videoInterviews()->latest()->get() : collect();
+        $availableAssessments = $isOwner ? $user->assessments()->latest()->get() : collect();
+
         return Inertia::render('Jobs/Show', [
             'job'         => $job->load('employer:id,username,email'),
             'applicants'  => $applicants,
             'userResumes' => $userResumes,
             'hasApplied'  => $hasApplied,
+            'availableInterviews' => $availableInterviews,
+            'availableAssessments' => $availableAssessments,
         ]);
     }
 

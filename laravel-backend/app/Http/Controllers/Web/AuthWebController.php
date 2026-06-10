@@ -60,7 +60,7 @@ class AuthWebController extends Controller
         $remember = $request->boolean('remember');
 
         if (! Auth::attempt($credentials, $remember)) {
-            return back()->withErrors(['email' => 'E-posta veya şifre hatalı.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();

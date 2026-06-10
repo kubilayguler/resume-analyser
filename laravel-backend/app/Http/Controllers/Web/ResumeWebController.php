@@ -127,10 +127,22 @@ class ResumeWebController extends Controller
         abort_unless($resume->job && $resume->job->user_id === $user->id, 403);
 
         $request->validate([
-            'status' => 'required|in:applied,reviewing,shortlisted,rejected',
+            'status' => 'required|in:applied,reviewing,shortlisted,rejected,interview,assessment',
         ]);
 
         $resume->update(['applicant_status' => $request->status]);
+
+        // Send notification to the applicant
+        $resume->user->notifications()->create([
+            'id' => \Illuminate\Support\Str::uuid(),
+            'type' => 'App\Notifications\ApplicationStatusUpdated',
+            'data' => [
+                'message' => "Your application status for '{$resume->job->title}' has been updated to: " . ucfirst($request->status),
+                'job_id' => $resume->job->id,
+                'status' => $request->status,
+            ],
+            'read_at' => null,
+        ]);
 
         return back();
     }
@@ -143,7 +155,7 @@ class ResumeWebController extends Controller
         abort_unless($resume->user_id === $request->user()->id, 403);
 
         // Increase PHP execution time limit for long-running AI requests
-        set_time_limit(180);
+        set_time_limit(300);
 
         $filePath = $resume->file_path;
 

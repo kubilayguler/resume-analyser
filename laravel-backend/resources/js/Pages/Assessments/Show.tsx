@@ -3,6 +3,10 @@ import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { formatDate } from '@/lib/utils';
 import { ArrowLeft, Clock, CheckCircle, XCircle, HelpCircle, Users, Briefcase } from 'lucide-react';
 
 interface Question {
@@ -59,17 +63,19 @@ export default function AssessmentShow({ assessment }: Props) {
         <AppLayout>
             <Head title={assessment.title} />
 
-            <div className="max-w-5xl mx-auto space-y-6">
-                <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" asChild>
-                        <Link href="/assessments"><ArrowLeft className="h-4 w-4" /></Link>
-                    </Button>
-                    <div className="flex-1">
-                        <h1 className="text-2xl font-bold">{assessment.title}</h1>
-                        {assessment.description && <p className="text-muted-foreground text-sm">{assessment.description}</p>}
-                    </div>
-                    <Button variant="destructive" size="sm" onClick={handleDelete}>Delete</Button>
-                </div>
+            <PageShell width="default">
+                <PageHeader
+                    title={assessment.title}
+                    description={assessment.description ?? undefined}
+                    actions={
+                        <>
+                            <Button variant="ghost" size="sm" asChild>
+                                <Link href="/assessments"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
+                            </Button>
+                            <Button variant="destructive" size="sm" onClick={handleDelete}>Delete</Button>
+                        </>
+                    }
+                />
 
                 {/* Meta */}
                 <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
@@ -113,11 +119,7 @@ export default function AssessmentShow({ assessment }: Props) {
                     <div className="space-y-3">
                         <h2 className="font-semibold">Submissions</h2>
                         {submissions.length === 0 ? (
-                            <Card>
-                                <CardContent className="py-8 text-center text-muted-foreground text-sm">
-                                    No submissions yet
-                                </CardContent>
-                            </Card>
+                            <EmptyState title="No submissions yet" className="py-8 text-sm" />
                         ) : (
                             submissions.map(s => (
                                 <Card key={s.id}>
@@ -133,7 +135,7 @@ export default function AssessmentShow({ assessment }: Props) {
                                                 ) : (
                                                     <Badge variant="secondary" className="text-xs">Pending review</Badge>
                                                 )}
-                                                <p className="text-xs text-muted-foreground">{new Date(s.submitted_at).toLocaleDateString()}</p>
+                                                <p className="text-xs text-muted-foreground">{formatDate(s.submitted_at)}</p>
                                             </div>
                                         </div>
 
@@ -146,9 +148,9 @@ export default function AssessmentShow({ assessment }: Props) {
                                                     : null;
                                                 return (
                                                     <div key={q.id} className="flex items-start gap-2 text-xs text-muted-foreground">
-                                                        {correct === true && <CheckCircle className="h-3.5 w-3.5 text-green-500 mt-0.5 flex-shrink-0" />}
-                                                        {correct === false && <XCircle className="h-3.5 w-3.5 text-red-500 mt-0.5 flex-shrink-0" />}
-                                                        {correct === null && <HelpCircle className="h-3.5 w-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />}
+                                                        {correct === true && <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-500" />}
+                                                        {correct === false && <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" />}
+                                                        {correct === null && <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                                                         <span>
                                                             <span className="text-foreground font-medium">Q{qi + 1}: </span>
                                                             {q.question_type === 'multiple_choice'
@@ -166,7 +168,7 @@ export default function AssessmentShow({ assessment }: Props) {
                         )}
                     </div>
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

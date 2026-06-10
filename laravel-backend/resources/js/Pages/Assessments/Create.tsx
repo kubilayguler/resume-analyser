@@ -3,6 +3,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -148,12 +151,16 @@ export default function AssessmentCreate({ jobs }: Props) {
         <AppLayout>
             <Head title="Create Assessment" />
 
-            <div className="max-w-3xl mx-auto space-y-6">
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href="/assessments"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Assessments</Link>
-                </Button>
-
-                <h1 className="text-2xl font-bold">Create Assessment</h1>
+            <PageShell width="narrow">
+                <PageHeader
+                    title="Create Assessment"
+                    description="Build a timed skill test and assign it to candidates."
+                    actions={
+                        <Button variant="ghost" size="sm" asChild>
+                            <Link href="/assessments"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Assessments</Link>
+                        </Button>
+                    }
+                />
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic info */}
@@ -239,7 +246,7 @@ export default function AssessmentCreate({ jobs }: Props) {
                             <Card key={q.key} className="relative">
                                 <CardHeader className="pb-3">
                                     <div className="flex items-center gap-2">
-                                        <GripVertical className="h-4 w-4 text-muted-foreground/40 flex-shrink-0" />
+                                        <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground/40" />
                                         <span className="text-sm font-medium text-muted-foreground">Q{idx + 1}</span>
                                         <div className="flex items-center gap-1 ml-auto">
                                             <button
@@ -277,7 +284,7 @@ export default function AssessmentCreate({ jobs }: Props) {
                                                     <button
                                                         type="button"
                                                         onClick={() => updateQuestion(q.key, { correct_answer: opt.value })}
-                                                        className={`w-6 h-6 rounded-full border-2 flex-shrink-0 transition-colors ${q.correct_answer === opt.value ? 'border-green-500 bg-green-500' : 'border-border'}`}
+                                                        className={`h-6 w-6 shrink-0 rounded-full border-2 transition-colors ${q.correct_answer === opt.value ? 'border-green-500 bg-green-500' : 'border-border'}`}
                                                         title="Mark as correct"
                                                     />
                                                     <span className="text-sm font-medium w-4 text-muted-foreground">{opt.value.toUpperCase()}.</span>
@@ -300,9 +307,11 @@ export default function AssessmentCreate({ jobs }: Props) {
                         ))}
 
                         {questions.length === 0 && (
-                            <div className="text-center py-8 border-2 border-dashed rounded-lg text-muted-foreground text-sm">
-                                No questions yet. Add one manually or use AI generation above.
-                            </div>
+                            <EmptyState
+                                title="No questions yet"
+                                description="Add one manually or use AI generation above."
+                                className="py-8 text-sm"
+                            />
                         )}
                     </div>
 
@@ -315,7 +324,7 @@ export default function AssessmentCreate({ jobs }: Props) {
                         </Button>
                     </div>
                 </form>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

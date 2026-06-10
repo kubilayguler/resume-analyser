@@ -1,41 +1,52 @@
 services:
-  # Backend (Flask API)
+  # 1. FastAPI (Python) - Port 9000
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: resume-analyser-backend
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./backend:/app  # Kod senkronizasyonu
     env_file:
-      - backend/.env
+      - ./backend/.env
     environment:
       - POSTGRES_HOST=KUBICV
-      - POSTGRES_PORT=5432
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./backend/uploads:/app/uploads
-      - ./backend/model-best:/app/model-best
+      - APP_PORT=9000
     networks:
       - pgnet
       - app-network
 
-  # Frontend (Next.js)
-  frontend:
+  # 2. Laravel API (PHP) - Port 8000
+  laravel-backend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: resume-analyser-frontend
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:5000
-      - BACKEND_URL=http://backend:5000
+      context: ./laravel-backend
+      dockerfile: Dockerfile.php
+    container_name: resume-analyser-laravel
     ports:
-      - "3000:3000"
-    depends_on:
-      - backend
+      - "8000:8000"
+    volumes:
+      - ./laravel-backend:/app  # Kod senkronizasyonu
+    networks:
+      - pgnet
+      - app-network
+
+  # 3. Vite Frontend (Vue/React UI) - Port 5173
+  vite-frontend:
+    build:
+      context: ./laravel-backend
+      dockerfile: Dockerfile.node
+    container_name: resume-analyser-vite
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./laravel-backend:/app  # Kod senkronizasyonu
     networks:
       - app-network
 
 networks:
+  # Mevcut PostgreSQL containerınızın ağına bağlanıyoruz
   pgnet:
     external: true
   app-network:

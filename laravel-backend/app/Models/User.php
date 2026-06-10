@@ -64,6 +64,16 @@ class User extends Authenticatable
         return $this->hasMany(Resume::class);
     }
 
+    public function videoInterviews(): HasMany
+    {
+        return $this->hasMany(VideoInterview::class, 'created_by');
+    }
+
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class, 'created_by');
+    }
+
     public function skills(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Skill::class);

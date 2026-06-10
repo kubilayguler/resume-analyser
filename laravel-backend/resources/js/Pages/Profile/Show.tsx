@@ -1,6 +1,8 @@
 import React from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { PageShell } from '@/components/page/PageShell';
+import { PageHeader } from '@/components/page/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
@@ -8,11 +10,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { formatDate } from '@/lib/utils';
-import type { PageProps, User } from '@/types';
+import type { PageProps } from '@/types';
 import {
-    User as UserIcon, Mail, Phone, MapPin, Linkedin, Briefcase,
+    User as UserIcon, Mail, Briefcase,
     Save, CheckCircle2, Calendar, Shield,
 } from 'lucide-react';
 
@@ -20,7 +21,7 @@ interface ProfileProps extends PageProps {
     errors?: Record<string, string>;
 }
 
-export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
+export default function Profile({ auth, errors = {} }: ProfileProps) {
     const user = auth.user!;
     const isEmployer = user.role === 'EMPLOYER';
 
@@ -43,11 +44,11 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
         <AppLayout>
             <Head title="My Profile" />
 
-            <div className="max-w-2xl space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-foreground">Profile Settings</h1>
-                    <p className="text-muted-foreground mt-1">Update your personal information</p>
-                </div>
+            <PageShell className="max-w-2xl">
+                <PageHeader
+                    title="Profile Settings"
+                    description="Update your personal information"
+                />
 
                 {/* Profile Summary Card */}
                 <Card>
@@ -168,7 +169,7 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                                                 checked={data.is_open_to_work}
                                                 onChange={(e) => setData('is_open_to_work', e.target.checked)}
                                             />
-                                            <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
+                                            <div className="w-11 h-6 bg-muted rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
                                         </label>
                                     </div>
                                 </>
@@ -199,7 +200,7 @@ export default function Profile({ auth, errors = {}, flash }: ProfileProps) {
                         </div>
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

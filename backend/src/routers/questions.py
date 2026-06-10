@@ -75,13 +75,16 @@ Rules:
 """
 
     completion = client.chat.completions.create(
-        model="qwen/qwen-2.5-coder-32b-instruct",
+        model="openrouter/auto",
         messages=[
             {
                 "role": "user",
                 "content": prompt
             }
-        ]
+        ],
+        extra_body={
+            "route": "fallback"
+        }
     )
     text = completion.choices[0].message.content.strip()
 

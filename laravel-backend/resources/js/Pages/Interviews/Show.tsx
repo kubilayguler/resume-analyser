@@ -4,6 +4,10 @@ import AppLayout from '@/Layouts/AppLayout';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/page/EmptyState';
+import { PageHeader } from '@/components/page/PageHeader';
+import { PageShell } from '@/components/page/PageShell';
+import { formatDate } from '@/lib/utils';
 import { ArrowLeft, Clock, Users, Briefcase, ChevronDown, ChevronUp, Play } from 'lucide-react';
 
 interface InterviewResponse {
@@ -61,17 +65,19 @@ export default function InterviewShow({ interview }: Props) {
         <AppLayout>
             <Head title={interview.title} />
 
-            <div className="max-w-4xl mx-auto space-y-6">
-                <div className="flex items-center gap-3">
-                    <Button variant="ghost" size="sm" asChild>
-                        <Link href="/interviews"><ArrowLeft className="h-4 w-4" /></Link>
-                    </Button>
-                    <div className="flex-1">
-                        <h1 className="text-2xl font-bold">{interview.title}</h1>
-                        {interview.description && <p className="text-muted-foreground text-sm">{interview.description}</p>}
-                    </div>
-                    <Button variant="destructive" size="sm" onClick={handleDelete}>Delete</Button>
-                </div>
+            <PageShell width="default">
+                <PageHeader
+                    title={interview.title}
+                    description={interview.description ?? undefined}
+                    actions={
+                        <>
+                            <Button variant="ghost" size="sm" asChild>
+                                <Link href="/interviews"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Link>
+                            </Button>
+                            <Button variant="destructive" size="sm" onClick={handleDelete}>Delete</Button>
+                        </>
+                    }
+                />
 
                 {/* Stats bar */}
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
@@ -123,7 +129,7 @@ export default function InterviewShow({ interview }: Props) {
                                 {isOpen && (
                                     <CardContent className="pt-0 border-t">
                                         {q.responses.length === 0 ? (
-                                            <p className="text-sm text-muted-foreground py-4 text-center">No responses yet</p>
+                                            <EmptyState title="No responses yet" className="border-none py-4 text-sm" />
                                         ) : (
                                             <div className="divide-y">
                                                 {q.responses.map(r => (
@@ -137,7 +143,7 @@ export default function InterviewShow({ interview }: Props) {
                                                                 {formatDuration(r.duration_seconds)}
                                                             </span>
                                                             <span className="text-xs text-muted-foreground">
-                                                                {new Date(r.submitted_at).toLocaleDateString()}
+                                                                {formatDate(r.submitted_at)}
                                                             </span>
                                                             <Button
                                                                 variant="outline"
@@ -163,7 +169,7 @@ export default function InterviewShow({ interview }: Props) {
                         );
                     })}
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

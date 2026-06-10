@@ -24,10 +24,10 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.unique' => 'Bu kullanıcı adı zaten alınmış.',
-            'email.unique'    => 'Bu e-posta adresi zaten kayıtlı.',
-            'password.min'    => 'Şifre en az 6 karakter olmalıdır.',
-            'password.confirmed' => 'Şifreler eşleşmiyor.',
+            'username.unique' => 'This username is already taken.',
+            'email.unique'    => 'This email address is already registered.',
+            'password.min'    => 'Password must be at least 6 characters.',
+            'password.confirmed' => 'Passwords do not match.',
         ];
     }
 }
